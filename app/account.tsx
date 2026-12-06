@@ -7,7 +7,7 @@ import { useLogout } from '@/auth';
 import { AuthDebugCard } from '@/features/auth/AuthDebugCard';
 import { CryptoSecurityCard } from '@/features/auth/CryptoSecurityCard';
 import { UnreadBadge } from '@/features/chat/ChatListRow';
-import { type AppLanguage, changeLanguage, getCurrentLanguage } from '@/i18n';
+import { LanguagePicker } from '@/i18n/LanguagePicker';
 import { useBalancePrivacy } from '@/providers/BalancePrivacyProvider';
 import { useTheme, useThemeContext } from '@/theme';
 import {
@@ -37,12 +37,6 @@ export default function AccountScreen() {
   const router = useRouter();
   const unread = useChatUnreadCount();
   const logout = useLogout();
-  const currentLanguage = getCurrentLanguage();
-
-  const handleLanguageChange = (language: AppLanguage) => {
-    void changeLanguage(language);
-  };
-
   const rowPadding = { paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.xs };
   const avatarSize = 88;
 
@@ -126,28 +120,7 @@ export default function AccountScreen() {
             right={<CurrencyMenu variant="bodyStrong" color="accent" />}
             showDivider
           />
-          <ListRow
-            title={t('account.rows.language')}
-            left={<Icon name="account" color={theme.colors.accent} />}
-            right={
-              <GlassGroup
-                spacing={theme.spacing.sm}
-                style={{ flexDirection: 'row', gap: theme.spacing.sm }}
-              >
-                <Chip
-                  label="RU"
-                  selected={currentLanguage === 'ru'}
-                  onPress={() => handleLanguageChange('ru')}
-                />
-                <Chip
-                  label="EN"
-                  selected={currentLanguage === 'en'}
-                  onPress={() => handleLanguageChange('en')}
-                />
-              </GlassGroup>
-            }
-            showDivider
-          />
+          <LanguagePicker />
           <ListRow
             title={t('account.rows.theme')}
             left={<Icon name="moon" color={theme.colors.accent} />}

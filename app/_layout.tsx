@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { restoreLanguageOnce } from '@/i18n';
 import { View } from 'react-native';
 
 import { useSession } from '@/auth';
@@ -15,7 +17,12 @@ import '@/styles/global.scss';
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
 
-  if (!fontsLoaded && !fontError) {
+  const [languageReady, setLanguageReady] = useState(false);
+  useEffect(() => {
+    void restoreLanguageOnce().then(() => setLanguageReady(true));
+  }, []);
+
+  if (!languageReady || (!fontsLoaded && !fontError)) {
     return <View style={{ flex: 1, backgroundColor: darkTheme.colors.backgroundTop }} />;
   }
 
