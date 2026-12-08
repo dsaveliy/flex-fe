@@ -1,9 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { router } from 'expo-router';
+import { useTutorialHint } from '@/features/tutorial/progress';
+import { TutorialHint } from '@/features/tutorial/TutorialHint';
+import { SearchEntry } from '@/features/search/SearchPage';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { type CardStyle, useCards, useIssueCard, useLinkedCards, useSetCardFrozen } from '@/api';
 import { CardActions } from '@/features/cards/CardActions';
@@ -37,6 +40,7 @@ export default function CardsScreen() {
   const { width: screenWidth } = useAppDimensions();
   const queryClient = useQueryClient();
 
+  const { cardId } = useLocalSearchParams<{ cardId?: string }>();
   const cards = useCards();
   const linkedCards = useLinkedCards();
   const setFrozen = useSetCardFrozen();
@@ -51,6 +55,16 @@ export default function CardsScreen() {
   const [heldHeight, setHeldHeight] = useState(0);
 
   const list = cards.data ?? [];
+  useEffect(() => {
+    const pos = cards.data?.findIndex(c => c.id === cardId) ?? -1;
+    if (pos >= 0) {
+      setIndex(pos);
+      setFlipped(false);
+      setExpanded(false);
+      router.setParams({ cardId: undefined });
+    }
+  }, [cardId, cards.data]);
+  const { visible: showCardHint, dismiss: dismissCardHint } = useTutorialHint('cards');
   const active = list[Math.min(index, list.length - 1)];
   const atCardLimit = list.length + (linkedCards.data?.length ?? 0) >= MAX_CARDS_PER_USER;
 
@@ -71,11 +85,12 @@ export default function CardsScreen() {
   const toggleFlip = useCallback(() => setFlipped((value) => !value), []);
   // меню «Ещё» и реквизиты относятся к одной карте: при смене карты всё закрывается
   const changeIndex = useCallback((next: number) => {
+    dismissCardHint();
     setHeldHeight(contentHeight.current);
     setIndex(next);
     setFlipped(false);
     setExpanded(false);
-  }, []);
+  }, [dismissCardHint]);
   // реквизиты открываются из «Ещё», поэтому при его сворачивании карта возвращается лицом
   const toggleExpanded = useCallback(() => {
     if (expanded) setFlipped(false);
@@ -162,6 +177,7 @@ export default function CardsScreen() {
               </ActionMenu>
             }
           />
+          <SearchEntry scope="cards" />
         </View>
 
         {cards.isPending ? (
@@ -196,6 +212,11 @@ export default function CardsScreen() {
           />
         )}
 
+        {showCardHint && list.length >= 2 && (
+          <View style={padded}>
+            <TutorialHint label={t('tutorial.cardsHint')} dismiss={dismissCardHint} />
+          </View>
+        )}
         {active ? (
           <View style={[padded, { gap: theme.spacing.xxl }]}>
             <CardActions

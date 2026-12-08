@@ -22,7 +22,6 @@ import type {
   CryptoLayout,
   CryptoLoginRequest,
   CryptoSession,
-  CryptoSetupRequest,
   EarnPosition,
   EarnProduct,
   EarnSubscribeRequest,
@@ -72,7 +71,6 @@ export type FlexApi = {
   // криптораздел, Уровень 2
   getCryptoAccess(params: { deviceId: string }): Promise<CryptoAccessStatus>;
   submitKyc(): Promise<void>;
-  cryptoSetup(body: CryptoSetupRequest): Promise<void>;
   cryptoLogin(body: CryptoLoginRequest): Promise<CryptoSession>;
   cryptoLogout(): Promise<void>;
   setCryptoBiometric(body: CryptoBiometricRequest): Promise<CryptoBiometricResponse>;
@@ -148,7 +146,6 @@ export const API_AUTH_SCOPE: Record<keyof FlexApi, AuthScope> = {
   logout: 'access',
   getCryptoAccess: 'access',
   submitKyc: 'access',
-  cryptoSetup: 'access',
   cryptoLogin: 'access',
   cryptoLogout: 'crypto',
   setCryptoBiometric: 'crypto',
@@ -216,7 +213,6 @@ function createHttpApi(baseUrl: string): FlexApi {
         as('getCryptoAccess'),
       ),
     submitKyc: () => transport.post<void>('/kyc/applications', undefined, as('submitKyc')),
-    cryptoSetup: (body) => transport.post<void>('/auth/crypto/setup', body, as('cryptoSetup')),
     cryptoLogin: (body) =>
       transport.post<CryptoSession>('/auth/crypto/login', body, as('cryptoLogin')),
     cryptoLogout: () => transport.post<void>('/auth/crypto/logout', undefined, as('cryptoLogout')),

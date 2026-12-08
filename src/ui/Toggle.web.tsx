@@ -20,6 +20,7 @@ export function Toggle({ value, onValueChange, disabled, accessibilityLabel }: T
   return (
     <Pressable
       accessibilityRole="switch"
+      aria-checked={value}
       accessibilityState={{ checked: value, disabled }}
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}

@@ -17,16 +17,15 @@
 ## 1. Схема
 
 ```
-Уровень 1 (приложение)              Уровень 2 (криптораздел, step-up)
-логин + пароль + device_id          access + крипто-PIN или Face ID + device_id
+Уровень 1 (приложение)              Уровень 2 (криптораздел)
+логин + пароль + device_id          access + Pro/KYC + device_id
         │                                    │
         ▼                                    ▼
 access (15 мин) + refresh (30 дн)   crypto-токен: 10 мин без действий, максимум 30 мин,
 ротация, отзыв, детект кражи        без refresh, отдельные aud и kid
 ```
 
-Главный принцип: украденный access не открывает ни один эндпоинт crypto-api. Для него нужен
-crypto-токен, а его выдают только после второго фактора.
+При открытии вкладки клиент автоматически запрашивает crypto-токен. Сервер проверяет сессию, устройство, роль Pro и одобренный KYC. Если клиент включил биометрию в профиле, сервер дополнительно требует секрет этого устройства.
 
 Роли:
 - **Basic** — фиатный банкинг;
@@ -48,7 +47,7 @@ payload (`src/auth/jws.ts`), чтобы знать `exp`, `role` и `sid`. По�
 // crypto, подпись: отдельный kid
 { "iss": "flex@auth_service", "sub": "<user_id>", "aud": "crypto-api",
   "type": "crypto_access", "scope": "crypto", "parent_jti": "<jti access>",
-  "sid": "<uuid>", "device_id": "<uuid>", "amr": ["pwd", "pin" | "bio"],
+  "sid": "<uuid>", "device_id": "<uuid>", "amr": ["pwd"],
   "jti": "<uuid>", "iat": 0, "exp": 0 }
 ```
 
@@ -70,10 +69,9 @@ JSON в camelCase, как у остальных эндпоинтов (`docs/home
 | `POST /auth/login` | — | `{identifier, password, deviceId}` → `{accessToken, refreshToken}` |
 | `POST /auth/refresh` | refresh в теле (web — httpOnly-cookie) | `{refreshToken, deviceId}` → `{accessToken, refreshToken}` |
 | `POST /auth/logout` | access | → `204`; отзывает весь `sid` |
-| `GET /auth/crypto/status?device_id=` | access | → `CryptoAccessStatus {role, kycStatus, factorConfigured, biometricEnabled, lockedUntil, blocked}` |
+| `GET /auth/crypto/status?device_id=` | access | → `CryptoAccessStatus {role, kycStatus, biometricEnabled, lockedUntil, blocked}` |
 | `POST /kyc/applications` | access | → `204`; `kycStatus = pending` |
-| `POST /auth/crypto/setup` | access, роль Pro | `{pin, deviceId}` → `204`. Если PIN уже задан, `409 CRYPTO_ALREADY_CONFIGURED` |
-| `POST /auth/crypto/login` | access | `{factor: {type:'pin', pin} \| {type:'biometric', credential}, deviceId}` → `{cryptoToken, idleTimeoutSec, expiresAt}` |
+| `POST /auth/crypto/login` | access | `{deviceId, factor?: {type:'biometric', credential}}` → `{cryptoToken, idleTimeoutSec, expiresAt}` |
 | `POST /auth/crypto/logout` | crypto | → `204` |
 | `POST /auth/crypto/biometric` | crypto | `{enabled, deviceId}` → `{credential: string \| null}` |
 
@@ -98,17 +96,16 @@ JSON в camelCase, как у остальных эндпоинтов (`docs/home
 | Токен отозван / повторный refresh | 403 | `TOKEN_REVOKED` | выход, «сессия завершена из соображений безопасности» |
 | refresh вместо access и наоборот | 401 | `WRONG_TOKEN_TYPE` | — |
 | Нет KYC | 403 | `KYC_REQUIRED` | экран KYC |
-| Нужен второй фактор / crypto истёк | 403 | `CRYPTO_AUTH_REQUIRED` | Crypto закрывается и просит PIN |
-| Неверный PIN или биометрия | 401 | `FACTOR_INVALID` + `attempts_left` | «Осталось попыток: N» |
+| Криптосессия отсутствует или истекла | 403 | `CRYPTO_AUTH_REQUIRED` | при открытии вкладки запрашивается новая криптосессия |
+| Ошибка биометрии | 401 | `FACTOR_INVALID` + `attempts_left` | «Осталось попыток: N» |
 | Лимит попыток | 429 | `TOO_MANY_ATTEMPTS` + `Retry-After` | таймер |
 | Неверный логин или пароль | 401 | `INVALID_CREDENTIALS` | один текст для обоих полей |
 | Контакты не подтверждены | 403 | `CONTACT_NOT_VERIFIED`, `details: {verificationId, channels}` | экран кода |
 | Неверный код | 400 | `OTP_INVALID` | — |
 | Верификация не найдена | 404 | `VERIFICATION_NOT_FOUND` | — |
 | Уже занято | 409 | `PHONE_TAKEN`, `EMAIL_TAKEN` | ошибка у поля |
-| Формат | 422 | `PHONE_INVALID`, `EMAIL_INVALID`, `PIN_INVALID` | ошибка у поля |
+| Формат | 422 | `PHONE_INVALID`, `EMAIL_INVALID` | ошибка у поля |
 | Пароль | 422 | `PASSWORD_WEAK` (< 12 символов), `PASSWORD_LEAKED` | ошибка у поля |
-| PIN не задан | 403 | `CRYPTO_SETUP_REQUIRED` | экран настройки PIN |
 | 10 неудач фактора | 403 | `CRYPTO_LOCKED` | «обратитесь в поддержку» |
 
 ## 5. Правила сервера (так работает mock)
@@ -127,7 +124,6 @@ JSON в camelCase, как у остальных эндпоинтов (`docs/home
 - **Фактор.**
   - 3 ошибки подряд → блокировка на 15 минут. Основная сессия при этом работает.
   - 10 ошибок без успешного входа → `CRYPTO_LOCKED`.
-  - PIN хранится как хеш; в проде — Argon2id.
 - **Очистка.** Записи `issued_tokens` с истёкшим `exp` удаляются раз в час.
 
 ## 6. Клиент: где что лежит
@@ -144,7 +140,7 @@ src/auth/                      ядро сессии, без UI
   deviceId.ts                  UUID установки, хранится в Keychain
   biometrics.ts                наличие Face ID / Touch ID, секрет за биометрией
   validation.ts                правила полей (общие для форм и mock-сервера)
-  hooks.ts                     useSession, useCryptoSession, мутации входа, KYC, PIN, Face ID
+  hooks.ts                     useSession, useCryptoSession, мутации входа, KYC, Face ID
 src/api/
   client.ts                    HTTP-транспорт: Bearer по scope, разбор {code, attempts_left} и Retry-After
   services.ts                  контракт FlexApi, API_AUTH_SCOPE, baseApi (mock или HTTP)
@@ -153,7 +149,7 @@ src/api/
   mock/auth/                   заглушка сервера: config, db (+ persist на диск), tokens, guards, handlers, devTools
 src/providers/AuthProvider.tsx запуск сессии; очистка кэша при выходе и данных кошелька при закрытии Crypto
 src/features/auth/             экраны: LoginForm, RegisterForm, VerifyCodeForm, CryptoGate,
-                               KycPrompt, CryptoPinSetup, CryptoUnlock, PinPad, PinDots,
+                               KycPrompt, CryptoUnlock,
                                CryptoSecurityCard и AuthDebugCard (профиль)
 app/(auth)/                    login, register, verify — доступны только без сессии
 app/_layout.tsx                Stack.Protected: (tabs)/account/widget-gallery ↔ (auth)
@@ -173,7 +169,7 @@ app/(tabs)/crypto.tsx          всё ниже шапки — внутри <Cryp
 
 | Аккаунт | Роль | Состояние |
 |---|---|---|
-| `pro@flex.by` | Pro | KYC одобрен, PIN ещё не задан |
+| `pro@flex.by` | Pro | KYC одобрен |
 | `basic@flex.by` | Basic | без KYC |
 
 Код подтверждения — `000000`. Состояние mock-сервера хранится в `flex-mock-auth.json`, его можно сбросить из профиля.
@@ -189,14 +185,14 @@ app/(tabs)/crypto.tsx          всё ниже шапки — внутри <Cryp
 | 1 | Холодный старт без сессии | экран входа |
 | 2 | Неверный пароль | «Неверный логин или пароль». 6-я попытка → таймер `TOO_MANY_ATTEMPTS` |
 | 3 | Регистрация → коды `000000` для SMS и почты | экран входа с плашкой «Аккаунт создан»; токенов при регистрации нет |
-| 4 | Вход `basic@flex.by` → Crypto | предложение KYC. «Отправить заявку» → через 5 с роль pro (видно в отладке) и настройка PIN |
-| 5 | Вход `pro@flex.by` → Crypto | настройка PIN дважды → предложение Face ID → стол |
-| 6 | Перезапуск приложения | основная сессия жива (refresh из Keychain), Crypto снова просит PIN или Face ID |
-| 7 | Три неверных PIN | «Слишком много попыток», таймер 15:00; Home и Cards работают |
+| 4 | Вход `basic@flex.by` → Crypto | предложение KYC. «Отправить заявку» → через 5 с роль pro (видно в отладке) и открывается Crypto |
+| 5 | Вход `pro@flex.by` → Crypto | сразу открывается рабочий стол Crypto |
+| 6 | Перезапуск приложения | основная сессия жива (refresh из Keychain), при открытии Crypto создаётся новая криптосессия; при включённой биометрии устройство запрашивает подтверждение |
+| 7 | Три неверных секрета биометрии | «Слишком много попыток», таймер 15:00; Home и Cards работают |
 | 8 | «Истечь access» | запросы продолжают работать, в журнале `refresh`, у access новый отсчёт |
 | 9 | «Украсть refresh» | выход на экран входа с плашкой про безопасность; в журнале `refresh_reuse_detected` |
 | 10 | Crypto открыт → «Отозвать сессию» | выход; crypto-токен недействителен сразу |
-| 11 | Свернуть приложение больше чем на 60 с при открытом Crypto | Crypto закрыт, «Раздел закрылся, пока приложение было свёрнуто» |
+| 11 | Свернуть приложение больше чем на 60 с при открытом Crypto | вкладка запрашивает новую криптосессию при возвращении |
 | 12 | Профиль → «Выйти» | экран входа, кэш очищен, refresh удалён из Keychain |
 
 Автоматически: `npm run typecheck` и сборка бандла (см. `docs/crypto-handoff.md`, §2).
@@ -212,8 +208,6 @@ app/(tabs)/crypto.tsx          всё ниже шапки — внутри <Cryp
    - По ТЗ: подпись challenge ключом из Secure Enclave / Android Keystore. Для этого нужен нативный модуль.
 3. **Web.** Refresh должен быть в httpOnly + Secure + SameSite cookie, плюс CSRF-токен. Сейчас на web он лежит в `localStorage`, это только для разработки.
 4. **Не входит в первую версию:**
-   - TOTP как резервный фактор и сброс PIN;
-   - смена PIN (`CRYPTO_ALREADY_CONFIGURED`);
    - подтверждение критичных операций (`/auth/crypto/confirm`);
    - список устройств;
    - certificate pinning.

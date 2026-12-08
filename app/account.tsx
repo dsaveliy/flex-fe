@@ -7,6 +7,7 @@ import { useLogout } from '@/auth';
 import { AuthDebugCard } from '@/features/auth/AuthDebugCard';
 import { CryptoSecurityCard } from '@/features/auth/CryptoSecurityCard';
 import { UnreadBadge } from '@/features/chat/ChatListRow';
+import { setSearchShortcut, useSearchShortcut } from '@/features/search/preference';
 import { LanguagePicker } from '@/i18n/LanguagePicker';
 import { useBalancePrivacy } from '@/providers/BalancePrivacyProvider';
 import { useTheme, useThemeContext } from '@/theme';
@@ -30,6 +31,7 @@ import {
  */
 export default function AccountScreen() {
   const { t } = useTranslation();
+  const searchShortcut = useSearchShortcut();
   const theme = useTheme();
   const { themeName, setThemeName } = useThemeContext();
   const { hidden, setHidden } = useBalancePrivacy();
@@ -120,7 +122,12 @@ export default function AccountScreen() {
             right={<CurrencyMenu variant="bodyStrong" color="accent" />}
             showDivider
           />
+          <ListRow title={t('search.setting')} subtitle={t('search.hint')}
+            left={<Icon name="search" color={theme.colors.accent} />}
+            right={<Toggle accessibilityLabel={t('search.setting')} value={searchShortcut} onValueChange={setSearchShortcut} />} showDivider />
           <LanguagePicker />
+          <ListRow title={t('tutorial.replay')} left={<Icon name="star" color={theme.colors.accent} />}
+            onPress={() => router.push('/tutorial')} showDivider />
           <ListRow
             title={t('account.rows.theme')}
             left={<Icon name="moon" color={theme.colors.accent} />}

@@ -8,12 +8,12 @@ import { changeLanguage, getCurrentLanguage, SUPPORTED_LANGUAGES } from './index
 
 const names = { ru: 'Русский', be: 'Беларуская', en: 'English' };
 
-export function LanguagePicker() {
+export function LanguagePicker({ hideLabel = false }: { hideLabel?: boolean } = {}) {
   const { t } = useTranslation();
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.sm, paddingVertical: theme.spacing.sm }}>
-      <Text variant="bodyStrong">{t('account.rows.language')}</Text>
+      {!hideLabel && <Text variant="bodyStrong">{t('account.rows.language')}</Text>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
         {SUPPORTED_LANGUAGES.map(code => (
           <Chip key={code} label={names[code]} selected={getCurrentLanguage() === code}
