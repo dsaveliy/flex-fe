@@ -322,29 +322,17 @@ export type RefreshRequest = {
   deviceId: string;
 };
 
-/** второй фактор для входа в криптораздел */
-export type CryptoFactor =
-  | { type: 'pin'; pin: string }
-  /** секрет устройства, который отдаётся только после Face ID / Touch ID */
-  | { type: 'biometric'; credential: string };
-
 export type CryptoLoginRequest = {
-  factor: CryptoFactor;
+  factor?: { type: 'biometric'; credential: string };
   deviceId: string;
 };
 
-/** crypto-токен Уровня 2: без refresh, по истечении фактор запрашивается снова */
 export type CryptoSession = {
   cryptoToken: string;
   /** таймаут неактивности, секунды; каждый запрос к crypto-api продлевает его */
   idleTimeoutSec: number;
   /** абсолютный предел жизни токена, ISO */
   expiresAt: string;
-};
-
-export type CryptoSetupRequest = {
-  pin: string;
-  deviceId: string;
 };
 
 export type CryptoBiometricRequest = {
@@ -357,12 +345,9 @@ export type CryptoBiometricResponse = {
   credential: string | null;
 };
 
-/** всё, что нужно экрану Crypto, чтобы решить: KYC, настройка PIN, ввод фактора */
 export type CryptoAccessStatus = {
   role: Role;
   kycStatus: KycStatus;
-  /** крипто-PIN задан */
-  factorConfigured: boolean;
   /** на этом устройстве включён вход по биометрии */
   biometricEnabled: boolean;
   /** временная блокировка после 3 неверных попыток, ISO */

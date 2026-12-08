@@ -5,6 +5,8 @@ import { restoreLanguageOnce } from '@/i18n';
 import { View } from 'react-native';
 
 import { useSession } from '@/auth';
+import { showsTutorialAutomatically, useTutorialProgress } from '@/features/tutorial/progress';
+import { SearchShortcut } from '@/features/search/SearchShortcut';
 import { AppProviders } from '@/providers/AppProviders';
 import { darkTheme, palette } from '@/theme';
 import { useAppFonts } from '@/theme/useAppFonts';
@@ -63,17 +65,19 @@ const OPERATION_SHEET_OPTIONS = {
 /** При изменении сессии Stack.Protected выбирает вкладки или вход. /status доступен напрямую. */
 function RootStack() {
   const { status } = useSession();
+  const { id, progress } = useTutorialProgress();
+  const needsGuide = showsTutorialAutomatically && !!id && !progress?.seen;
 
   // пока refresh из Keychain обменивается на новую пару — пустой фон, как при загрузке шрифтов
-  if (status === 'loading') {
+  if (status === 'loading' || (showsTutorialAutomatically && id && !progress)) {
     return <View style={{ flex: 1, backgroundColor: darkTheme.colors.backgroundTop }} />;
   }
 
   const signedIn = status === 'signedIn';
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
-      <Stack.Protected guard={signedIn}>
+    <Stack screenLayout={({ route, children }) => <SearchShortcut routeName={route.name}>{children}</SearchShortcut>} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+      <Stack.Protected guard={signedIn && !needsGuide}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="account" options={PUSH_SCREEN_OPTIONS} />
         <Stack.Screen name="linked-cards" options={PUSH_SCREEN_OPTIONS} />
@@ -96,10 +100,14 @@ function RootStack() {
           }}
         />
       </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="tutorial" options={{ gestureEnabled: false }} />
+      </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
       <Stack.Screen name="status" />
+      <Stack.Screen name="search" options={PUSH_SCREEN_OPTIONS} />
     </Stack>
   );
 }

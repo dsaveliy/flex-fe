@@ -77,7 +77,7 @@ export function AuthDebugCard() {
       label: t('auth.debug.resetDb'),
       run: async () => {
         await resetMockAuthDb();
-        await clearBiometricCredential();
+        if (session.claims) await clearBiometricCredential(session.claims.sub);
         await signOutLocal('user');
       },
     },

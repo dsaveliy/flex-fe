@@ -1,7 +1,6 @@
 /** правила полей; одни и те же на клиенте и в mock-сервере (сервер всё равно проверяет сам) */
 
 export const PASSWORD_MIN_LENGTH = 12;
-export const PIN_LENGTH = 6;
 
 /** `+375 (29) 111-22-33` → `+375291112233` */
 export function normalizePhone(input: string): string {
@@ -25,10 +24,6 @@ export function isValidEmail(input: string): boolean {
 /** логин — телефон или email */
 export function normalizeIdentifier(input: string): string {
   return input.includes('@') ? normalizeEmail(input) : normalizePhone(input);
-}
-
-export function isValidPin(pin: string): boolean {
-  return new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin);
 }
 
 export type RegisterField = 'phone' | 'email' | 'password' | 'confirm';

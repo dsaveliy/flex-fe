@@ -21,6 +21,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />
       <Tabs.Screen name="crypto" options={{ title: t('tabs.crypto') }} />
+      <Tabs.Screen name="find" options={{ title: t('search.title') }} />
       <Tabs.Screen name="cards" options={{ title: t('tabs.cards') }} />
     </Tabs>
   );

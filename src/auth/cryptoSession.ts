@@ -32,7 +32,7 @@ const LOCKED: CryptoSessionState = {
 /**
  * сессия криптораздела (Уровень 2). crypto-токен живёт только в памяти и не
  * обновляется: по таймауту неактивности, абсолютному пределу, долгому фону
- * или ответу `CRYPTO_AUTH_REQUIRED` раздел закрывается и снова просит фактор
+ * или ответу `CRYPTO_AUTH_REQUIRED` криптосессия завершается
  */
 export const cryptoStore = createStore<CryptoSessionState>(LOCKED);
 
