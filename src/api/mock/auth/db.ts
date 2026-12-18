@@ -21,7 +21,6 @@ export type MockUser = {
   verified: Record<VerificationChannel, boolean>;
   knownDevices: string[];
   /** user_factors */
-  pinHash: string | null;
   /** deviceId → хеш секрета биометрии этого устройства */
   biometric: Record<string, string>;
   factorFailStreak: number;
@@ -96,7 +95,6 @@ async function seedUser(
     kycSubmittedAt: null,
     verified: { phone: true, email: true },
     knownDevices: [],
-    pinHash: null,
     biometric: {},
     factorFailStreak: 0,
     factorFailTotal: 0,
@@ -105,7 +103,7 @@ async function seedUser(
   };
 }
 
-/** демо-аккаунты: Basic без KYC и Pro с одобренным KYC (PIN задаётся при первом входе в Crypto) */
+/** демо-аккаунты: Basic без KYC и Pro с одобренным KYC */
 async function seed(): Promise<MockAuthDb> {
   const basic = await seedUser({
     id: 'usr_basic',

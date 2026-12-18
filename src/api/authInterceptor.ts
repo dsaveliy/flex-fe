@@ -10,10 +10,10 @@ import { API_AUTH_SCOPE, type FlexApi } from './services';
  * - access почти истёк → заранее refresh;
  * - `TOKEN_EXPIRED` → refresh и один повтор;
  * - `TOKEN_REVOKED` / `TOKEN_INVALID` → выход на экран входа;
- * - `CRYPTO_AUTH_REQUIRED` → криптораздел закрывается и просит фактор;
+ * - `CRYPTO_AUTH_REQUIRED` → текущая криптосессия завершается;
  * - успешный запрос к crypto-api продлевает окно неактивности
  */
-async function run<T>(scope: AuthScope, call: () => Promise<T>, retried = false): Promise<T> {
+export async function runWithAuth<T>(scope: AuthScope, call: () => Promise<T>, retried = false): Promise<T> {
   if (scope === 'none' || scope === 'refresh') return call();
 
   // после выхода запоздавшие запросы экранов не должны менять причину выхода
@@ -30,7 +30,7 @@ async function run<T>(scope: AuthScope, call: () => Promise<T>, retried = false)
   } catch (error) {
     if (!retried && isApiError(error, 'TOKEN_EXPIRED')) {
       await refreshSession();
-      return run(scope, call, true);
+      return runWithAuth(scope, call, true);
     }
     if (isApiError(error, 'TOKEN_REVOKED') || isApiError(error, 'TOKEN_INVALID')) {
       await signOutLocal('revoked');
@@ -45,7 +45,7 @@ export function withAuth(base: FlexApi): FlexApi {
   const wrapped: Record<string, unknown> = {};
   for (const method of Object.keys(API_AUTH_SCOPE) as (keyof FlexApi)[]) {
     const fn = base[method] as (...args: unknown[]) => Promise<unknown>;
-    wrapped[method] = (...args: unknown[]) => run(API_AUTH_SCOPE[method], () => fn(...args));
+    wrapped[method] = (...args: unknown[]) => runWithAuth(API_AUTH_SCOPE[method], () => fn(...args));
   }
   return wrapped as FlexApi;
 }

@@ -6,7 +6,16 @@
 
 ## Запуск
 
-Вся система через Docker — [быстрый старт backend](https://github.com/dsaveliy/flex-be#быстрый-старт). Этот репозиторий должен находиться рядом с `flex-be`.
+Для запуска всей системы на одном компьютере нужны Git и Docker с Compose v2. Клонируйте `flex-be` и `flex-fe` в соседние каталоги. Из корня `flex-fe` выполните:
+
+```bash
+cd ../flex-be/deploy
+cp -n .env.example .env
+docker compose up --build -d --wait
+docker compose --profile tools run --rm seed
+```
+
+Откройте http://localhost:8080. Остановка из того же каталога — `docker compose down`. [Демо-аккаунты и быстрый старт backend](https://github.com/dsaveliy/flex-be#быстрый-старт). Для запуска только frontend на Mac и backend на отдельной машине с Linux см. [инструкцию для двух машин](https://github.com/dsaveliy/flex-be/blob/main/docs/deployment-two-machines.md).
 
 Для разработки клиента установите Node.js 22 и npm:
 

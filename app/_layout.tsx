@@ -1,8 +1,12 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { restoreLanguageOnce } from '@/i18n';
 import { View } from 'react-native';
 
 import { useSession } from '@/auth';
+import { showsTutorialAutomatically, useTutorialProgress } from '@/features/tutorial/progress';
+import { SearchShortcut } from '@/features/search/SearchShortcut';
 import { AppProviders } from '@/providers/AppProviders';
 import { darkTheme, palette } from '@/theme';
 import { useAppFonts } from '@/theme/useAppFonts';
@@ -15,7 +19,12 @@ import '@/styles/global.scss';
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
 
-  if (!fontsLoaded && !fontError) {
+  const [languageReady, setLanguageReady] = useState(false);
+  useEffect(() => {
+    void restoreLanguageOnce().then(() => setLanguageReady(true));
+  }, []);
+
+  if (!languageReady || (!fontsLoaded && !fontError)) {
     return <View style={{ flex: 1, backgroundColor: darkTheme.colors.backgroundTop }} />;
   }
 
@@ -53,26 +62,26 @@ const OPERATION_SHEET_OPTIONS = {
   sheetGrabberVisible: true,
 };
 
-/**
- * маршруты по состоянию сессии: без входа доступна только группа `(auth)`,
- * после входа — приложение. переходы между ними делает сам `Stack.Protected`
- */
+/** При изменении сессии Stack.Protected выбирает вкладки или вход. /status доступен напрямую. */
 function RootStack() {
   const { status } = useSession();
+  const { id, progress } = useTutorialProgress();
+  const needsGuide = showsTutorialAutomatically && !!id && !progress?.seen;
 
   // пока refresh из Keychain обменивается на новую пару — пустой фон, как при загрузке шрифтов
-  if (status === 'loading') {
+  if (status === 'loading' || (showsTutorialAutomatically && id && !progress)) {
     return <View style={{ flex: 1, backgroundColor: darkTheme.colors.backgroundTop }} />;
   }
 
   const signedIn = status === 'signedIn';
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
-      <Stack.Protected guard={signedIn}>
+    <Stack screenLayout={({ route, children }) => <SearchShortcut routeName={route.name}>{children}</SearchShortcut>} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+      <Stack.Protected guard={signedIn && !needsGuide}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="account" options={PUSH_SCREEN_OPTIONS} />
         <Stack.Screen name="profile" options={PUSH_SCREEN_OPTIONS} />
+        <Stack.Screen name="linked-cards" options={PUSH_SCREEN_OPTIONS} />
         {/* сообщения: список из профиля и экран чата (docs/chat.md) */}
         <Stack.Screen name="messages/index" options={PUSH_SCREEN_OPTIONS} />
         <Stack.Screen name="messages/[roomId]" options={PUSH_SCREEN_OPTIONS} />
@@ -92,11 +101,15 @@ function RootStack() {
           }}
         />
       </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="tutorial" options={{ gestureEnabled: false }} />
+      </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
       {/* Публичная диагностика идёт после экранов, которые открываются при смене сессии. */}
       <Stack.Screen name="status" />
+      <Stack.Screen name="search" options={PUSH_SCREEN_OPTIONS} />
     </Stack>
   );
 }

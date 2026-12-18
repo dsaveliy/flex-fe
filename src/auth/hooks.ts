@@ -7,7 +7,6 @@ import type { CryptoAccessStatus, VerificationChannel } from '@/api/types';
 import {
   clearBiometricCredential,
   getBiometryKind,
-  hasBiometricCredential,
   readBiometricCredential,
   saveBiometricCredential,
 } from './biometrics';
@@ -56,14 +55,7 @@ export function useResendCode() {
 export function useCryptoAccess() {
   return useQuery<CryptoAccessStatus>({
     queryKey: queryKeys.cryptoAccess,
-    queryFn: async () => {
-      const status = await api.getCryptoAccess({ deviceId: await getDeviceId() });
-      // Face ID включён на сервере, но секрета на устройстве нет (переустановка) — считаем выключенным
-      return {
-        ...status,
-        biometricEnabled: status.biometricEnabled && (await hasBiometricCredential()),
-      };
-    },
+    queryFn: async () => api.getCryptoAccess({ deviceId: await getDeviceId() }),
     refetchInterval: (query) => (query.state.data?.kycStatus === 'pending' ? 2_000 : false),
     staleTime: 0,
   });
@@ -105,25 +97,23 @@ export function useSubmitKyc() {
 /** ошибка без запроса к серверу: пользователь закрыл системный запрос Face ID */
 export const BIOMETRIC_CANCELLED = 'BIOMETRIC_CANCELLED';
 
-export type UnlockFactor = { type: 'pin'; pin: string } | { type: 'biometric'; prompt: string };
-
-/** вход в криптораздел вторым фактором → crypto-токен в памяти */
 export function useCryptoLogin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (factor: UnlockFactor) => {
+    mutationFn: async (prompt?: string) => {
       const deviceId = await getDeviceId();
-      if (factor.type === 'pin') {
-        setCryptoSession(await api.cryptoLogin({ factor, deviceId }));
-        return;
+      const claims = sessionStore.get().claims;
+      if (!claims) throw new ApiError({ status: 401, code: 'AUTH_REQUIRED', message: 'Sign in required' });
+      let credential: string | null = null;
+      if (prompt) {
+        credential = await readBiometricCredential(claims.sub, prompt);
+        if (!credential) throw new ApiError({ status: 0, code: BIOMETRIC_CANCELLED, message: 'cancelled' });
       }
-      const credential = await readBiometricCredential(factor.prompt);
-      if (!credential) {
-        throw new ApiError({ status: 0, code: BIOMETRIC_CANCELLED, message: 'cancelled' });
-      }
-      setCryptoSession(
-        await api.cryptoLogin({ factor: { type: 'biometric', credential }, deviceId }),
-      );
+      const session = await api.cryptoLogin({
+        deviceId,
+        factor: credential ? { type: 'biometric', credential } : undefined,
+      });
+      if (sessionStore.get().claims?.sid === claims.sid) setCryptoSession(session);
     },
     onError: (error) => {
       if (error instanceof ApiError && error.code !== BIOMETRIC_CANCELLED) {
@@ -133,39 +123,30 @@ export function useCryptoLogin() {
   });
 }
 
-/**
- * первый заход: задать PIN и сразу войти им же. сессия возвращается, а не
- * открывается: экран сначала предлагает Face ID, затем `openCryptoSession`
- */
-export function useCryptoSetup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (pin: string) => {
-      const deviceId = await getDeviceId();
-      await api.cryptoSetup({ pin, deviceId });
-      return api.cryptoLogin({ factor: { type: 'pin', pin }, deviceId });
-    },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.cryptoAccess }),
-  });
-}
-
 /** включить или выключить Face ID; требует открытого раздела (crypto-токен) */
 export function useSetBiometric() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (enabled: boolean) => {
-      const { credential } = await api.setCryptoBiometric({
-        enabled,
-        deviceId: await getDeviceId(),
-      });
-      if (credential) await saveBiometricCredential(credential);
-      else await clearBiometricCredential();
+      const claims = sessionStore.get().claims;
+      if (!claims) throw new ApiError({ status: 401, code: 'AUTH_REQUIRED', message: 'Sign in required' });
+      const deviceId = await getDeviceId();
+      const { credential } = await api.setCryptoBiometric({ enabled, deviceId });
+      if (!credential) {
+        await clearBiometricCredential(claims.sub);
+        return;
+      }
+      try {
+        await saveBiometricCredential(claims.sub, credential);
+      } catch (error) {
+        if (sessionStore.get().claims?.sid === claims.sid) await api.setCryptoBiometric({ enabled: false, deviceId });
+        throw error;
+      }
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.cryptoAccess }),
   });
 }
 
-export { setCryptoSession as openCryptoSession };
 
 export function useLockCrypto() {
   return useMutation({ mutationFn: lockCrypto });

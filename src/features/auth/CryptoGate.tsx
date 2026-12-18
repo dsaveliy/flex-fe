@@ -5,13 +5,11 @@ import { useCryptoAccess, useCryptoSession, useRoleSync } from '@/auth';
 import { useTheme } from '@/theme';
 import { ErrorState, Skeleton } from '@/ui';
 
-import { CryptoPinSetup } from './CryptoPinSetup';
 import { CryptoUnlock } from './CryptoUnlock';
 import { KycPrompt } from './KycPrompt';
 
 /**
  * Уровень 2: содержимое криптораздела видно только с crypto-токеном.
- * Basic → предложение KYC, нет PIN → настройка, иначе ввод фактора
  */
 export function CryptoGate({ children }: { children: ReactNode }) {
   const theme = useTheme();
@@ -37,6 +35,5 @@ export function CryptoGate({ children }: { children: ReactNode }) {
   if (status.role !== 'pro' || status.kycStatus !== 'approved') {
     return <KycPrompt status={status.kycStatus} />;
   }
-  if (!status.factorConfigured) return <CryptoPinSetup />;
   return <CryptoUnlock status={status} />;
 }

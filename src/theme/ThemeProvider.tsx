@@ -16,6 +16,8 @@ type ThemeProviderProps = {
   children: React.ReactNode;
   /** принудительная тема, полезна для тестов и демонстрации дизайна */
   initialTheme?: ThemeName;
+  /** тема вложенной сцены без изменения системного оформления приложения */
+  previewTheme?: ThemeName;
 };
 
 /**
@@ -23,10 +25,12 @@ type ThemeProviderProps = {
  * систему через `Appearance.setColorScheme`, чтобы нативные элементы —
  * таб-бар, хедеры, свитчи, статус-бар, Liquid Glass — были в том же режиме.
  */
-export function ThemeProvider({ children, initialTheme = 'dark' }: ThemeProviderProps) {
-  const [themeName, setThemeName] = useState<ThemeName>(initialTheme);
+export function ThemeProvider({ children, initialTheme = 'dark', previewTheme }: ThemeProviderProps) {
+  const [selectedTheme, setThemeName] = useState<ThemeName>(initialTheme);
+  const themeName = previewTheme ?? selectedTheme;
 
   useEffect(() => {
+    if (previewTheme) return;
     // на web метода может не быть
     if (typeof Appearance.setColorScheme === 'function') {
       Appearance.setColorScheme(themeName);
@@ -37,7 +41,7 @@ export function ThemeProvider({ children, initialTheme = 'dark' }: ThemeProvider
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute('content', themes[themeName].colors.backgroundTop);
     }
-  }, [themeName]);
+  }, [themeName, previewTheme]);
 
   const handleSetThemeName = useCallback((name: ThemeName) => {
     setThemeName(name);

@@ -3,7 +3,6 @@ import { randomUUID } from 'expo-crypto';
 import {
   isValidEmail,
   isValidPhone,
-  isValidPin,
   normalizeEmail,
   normalizeIdentifier,
   normalizePhone,
@@ -17,7 +16,6 @@ import type {
   CryptoBiometricResponse,
   CryptoLoginRequest,
   CryptoSession,
-  CryptoSetupRequest,
   LoginRequest,
   RefreshRequest,
   RegisterRequest,
@@ -85,7 +83,6 @@ function cryptoStatus(user: MockUser, deviceId: string): CryptoAccessStatus {
   return {
     role: user.role,
     kycStatus: user.kycStatus,
-    factorConfigured: user.pinHash !== null,
     biometricEnabled: Boolean(user.biometric[deviceId]),
     lockedUntil,
     blocked: user.cryptoBlocked,
@@ -125,7 +122,6 @@ export const mockAuthApi = {
       kycSubmittedAt: null,
       verified: { phone: false, email: false },
       knownDevices: [],
-      pinHash: null,
       biometric: {},
       factorFailStreak: 0,
       factorFailTotal: 0,
@@ -269,18 +265,6 @@ export const mockAuthApi = {
     return respond(undefined);
   },
 
-  async cryptoSetup(body: CryptoSetupRequest): Promise<void> {
-    const { db, user } = await requireAccess();
-    if (user.role !== 'pro' || user.kycStatus !== 'approved') fail(403, 'KYC_REQUIRED');
-    // смена уже заданного фактора — критичная операция, в первой версии её нет
-    if (user.pinHash) fail(409, 'CRYPTO_ALREADY_CONFIGURED');
-    if (!isValidPin(body.pin)) fail(422, 'PIN_INVALID');
-    user.pinHash = await hashSecret(body.pin, user.salt);
-    logEvent(db, { type: 'factor_set', userId: user.id, deviceId: body.deviceId, notify: true });
-    saveDb();
-    return respond(undefined);
-  },
-
   async cryptoLogin(body: CryptoLoginRequest): Promise<CryptoSession> {
     const { db, claims, user } = await requireAccess();
     await respond(undefined);
@@ -292,12 +276,10 @@ export const mockAuthApi = {
         retryAfter: Math.ceil((user.factorLockedUntil - Date.now()) / 1000),
       });
     }
-    if (!user.pinHash) fail(403, 'CRYPTO_SETUP_REQUIRED');
-
-    const { factor } = body;
-    const expected = factor.type === 'pin' ? user.pinHash : user.biometric[body.deviceId];
-    const provided = factor.type === 'pin' ? factor.pin : factor.credential;
-    const ok = Boolean(expected) && (await hashSecret(provided, user.salt)) === expected;
+    const expected = user.biometric[body.deviceId];
+    const factor = body.factor;
+    if (expected && !factor) fail(403, 'BIOMETRIC_REQUIRED');
+    const ok = !factor || (expected && (await hashSecret(factor.credential, user.salt)) === expected);
 
     if (!ok) {
       user.factorFailStreak += 1;
@@ -327,10 +309,7 @@ export const mockAuthApi = {
     user.factorLockedUntil = null;
     // одна криптосессия на устройство
     revokeTokens(db, claims.sid, ['crypto_access']);
-    const session = await issueCryptoToken(db, claims, [
-      'pwd',
-      factor.type === 'pin' ? 'pin' : 'bio',
-    ]);
+    const session = await issueCryptoToken(db, claims, expected ? ['pwd', 'bio'] : ['pwd']);
     logEvent(db, { type: 'crypto_login', userId: user.id, deviceId: body.deviceId, notify: true });
     saveDb();
     return session;

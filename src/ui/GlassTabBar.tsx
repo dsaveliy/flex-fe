@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSearchTutorialHighlight } from '@/features/tutorial/TutorialHint';
+import { useSearchShortcut } from '@/features/search/preference';
 import { useTheme } from '@/theme';
 
 import { Glass, GlassGroup } from './Glass';
@@ -17,6 +19,7 @@ const TAB_ICONS: Record<string, IconName> = {
   index: 'home',
   crypto: 'crypto',
   cards: 'cards',
+  find: 'search',
 };
 
 /**
@@ -30,16 +33,22 @@ export function GlassTabBar({ state, descriptors, navigation }: BottomTabBarProp
   const { reduceMotion } = useAccessibilityFlags();
   const [trackWidth, setTrackWidth] = useState(0);
 
-  const tabCount = state.routes.length;
+  const enabled = useSearchShortcut();
+  const highlight = useSearchTutorialHighlight(enabled);
+  const routes = state.routes.filter(r => r.name !== 'find');
+  const find = state.routes.find(r => r.name === 'find');
+  if (enabled && find) routes.push(find);
+  const activeIndex = routes.findIndex(r => r.key === state.routes[state.index]?.key);
+  const tabCount = routes.length;
   const tabWidth = trackWidth > 0 ? trackWidth / tabCount : 0;
 
   const pillStyle = useAnimatedStyle(() => {
-    const target = state.index * tabWidth;
+    const target = Math.max(0, activeIndex) * tabWidth;
     return {
       width: tabWidth,
       transform: [{ translateX: reduceMotion ? target : withSpring(target, theme.springs.pill) }],
     };
-  }, [reduceMotion, state.index, tabWidth, theme.springs.pill]);
+  }, [reduceMotion, activeIndex, tabWidth, theme.springs.pill]);
 
   return (
     <View
@@ -72,9 +81,9 @@ export function GlassTabBar({ state, descriptors, navigation }: BottomTabBarProp
               />
             ) : null}
 
-            {state.routes.map((route, index) => {
+            {routes.map((route, index) => {
               const { options } = descriptors[route.key];
-              const focused = state.index === index;
+              const focused = activeIndex === index;
               const label =
                 typeof options.tabBarLabel === 'string'
                   ? options.tabBarLabel
@@ -99,6 +108,12 @@ export function GlassTabBar({ state, descriptors, navigation }: BottomTabBarProp
                     }
                   }}
                 >
+                  {highlight && route.name === 'find' && (
+                    <View pointerEvents="none" style={{
+                      position: 'absolute', top: 3, width: 30, height: 30, borderRadius: 15,
+                      borderWidth: 2, borderColor: theme.colors.accent,
+                    }} />
+                  )}
                   <Icon
                     name={TAB_ICONS[route.name] ?? 'home'}
                     size={20}

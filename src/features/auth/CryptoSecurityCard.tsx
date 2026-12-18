@@ -25,7 +25,7 @@ export function CryptoSecurityCard() {
   const status = access.data;
   const unlocked = Boolean(token);
 
-  if (!status?.factorConfigured || (!biometry && !unlocked)) return null;
+  if (status?.role !== 'pro' || status.kycStatus !== 'approved' || (!biometry && !unlocked)) return null;
 
   return (
     <GlassCard

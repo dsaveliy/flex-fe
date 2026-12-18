@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
+import { useTutorialHint } from '@/features/tutorial/progress';
+import { TutorialHint } from '@/features/tutorial/TutorialHint';
+import { SearchEntry } from '@/features/search/SearchPage';
 import { useCryptoSession } from '@/auth';
 import { CryptoGate } from '@/features/auth/CryptoGate';
 import { CryptoLogo } from '@/features/crypto/CryptoLogo';
@@ -20,7 +23,7 @@ import { PortfolioSection } from '@/features/crypto/sections/PortfolioSection';
 import { RatesSection } from '@/features/crypto/sections/RatesSection';
 import { TradeSection } from '@/features/crypto/sections/TradeSection';
 import { useTheme } from '@/theme';
-import { Screen, ScreenHeader, SearchField } from '@/ui';
+import { Screen, ScreenHeader } from '@/ui';
 
 /**
  * экран Crypto. под поиском — строка разделов: «Мой стол» пользователь
@@ -28,8 +31,7 @@ import { Screen, ScreenHeader, SearchField } from '@/ui';
  * остальные разделы — готовые экраны банка. карандаш включает режим
  * редактирования стола (покачивание, «−», перетаскивание): аватар прячется,
  * справа «+» (галерея виджетов) и капсула «Готово».
- * всё ниже шапки закрыто `CryptoGate`: без crypto-токена там KYC, настройка
- * PIN или ввод PIN / Face ID
+ * CryptoGate проверяет KYC и открывает сессию Crypto для этого устройства.
  */
 export default function CryptoScreen() {
   const { t } = useTranslation();
@@ -56,7 +58,11 @@ export default function CryptoScreen() {
     if (!unlocked) setEditing(false);
   }, [unlocked]);
 
-  const enterEdit = useCallback(() => setEditing(true), []);
+  const { visible: showCryptoHint, dismiss: dismissCryptoHint } = useTutorialHint('crypto');
+  const enterEdit = useCallback(() => {
+    dismissCryptoHint();
+    setEditing(true);
+  }, [dismissCryptoHint]);
   const openGallery = useCallback(() => router.push('/widget-gallery'), []);
   // редактирование относится только к столу: при уходе в другой раздел оно выключается
   const changeSection = useCallback((next: CryptoSection) => {
@@ -97,16 +103,16 @@ export default function CryptoScreen() {
           }
         />
 
+        {onDesktop && !editing && showCryptoHint && (
+          <View style={{ paddingRight: theme.sizes.avatarLarge + theme.spacing.sm }}>
+            <TutorialHint label={t('tutorial.cryptoHint')} dismiss={dismissCryptoHint} onPress={enterEdit} />
+          </View>
+        )}
         <View style={{ marginTop: theme.spacing.md }}>
           <CryptoGate>
             <View style={{ gap: theme.spacing.xxl }}>
               <View style={{ gap: theme.spacing.md }}>
-                <SearchField
-                  size="small"
-                  placeholder={t('crypto.searchPlaceholder')}
-                  editable={!editing}
-                  style={{ marginTop: theme.spacing.xs }}
-                />
+                <SearchEntry scope="crypto" disabled={editing} />
                 <SectionBar value={section} onChange={changeSection} />
               </View>
 

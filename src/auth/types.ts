@@ -27,7 +27,7 @@ export type CryptoClaims = BaseClaims & {
   scope: 'crypto';
   /** jti access-токена, при котором выдан crypto-токен */
   parent_jti: string;
-  /** чем подтверждена личность: пароль и PIN или биометрия */
+  /** чем подтверждена личность: пароль и, если включена, биометрия */
   amr: string[];
 };
 

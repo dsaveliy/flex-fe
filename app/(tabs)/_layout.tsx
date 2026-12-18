@@ -1,6 +1,8 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useTranslation } from 'react-i18next';
 
+import { useSearchShortcut } from '@/features/search/preference';
+import { useSearchTutorialHighlight } from '@/features/tutorial/TutorialHint';
 import { fonts, useTheme } from '@/theme';
 
 /**
@@ -12,12 +14,15 @@ import { fonts, useTheme } from '@/theme';
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const search = useSearchShortcut();
+  const highlight = useSearchTutorialHighlight(search);
   const theme = useTheme();
 
   return (
     <NativeTabs
       tintColor={theme.colors.accent}
-      minimizeBehavior="onScrollDown"
+      badgeBackgroundColor={theme.colors.accent}
+      minimizeBehavior={search ? "never" : "onScrollDown"}
       labelStyle={{ fontFamily: fonts.medium }}
     >
       <NativeTabs.Trigger name="index">
@@ -37,6 +42,11 @@ export default function TabsLayout() {
           md="credit_card"
         />
         <NativeTabs.Trigger.Label>{t('tabs.cards')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="find" role="search" hidden={!search}>
+        <NativeTabs.Trigger.Icon sf={highlight ? 'magnifyingglass.circle.fill' : 'magnifyingglass'} md="search" />
+        <NativeTabs.Trigger.Badge hidden={!highlight} />
+        <NativeTabs.Trigger.Label>{t('search.title')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
