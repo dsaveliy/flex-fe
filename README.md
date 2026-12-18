@@ -1,23 +1,42 @@
 # Flex — frontend
 
-Мобильное и веб-приложение учебного криптобанка: счета, карты, криптопортфель и чат. React 19, React Native 0.86, Expo 57, TypeScript 6.
+Мобильное и веб-приложение учебного криптобанка **Flex**: фиатные счета, виртуальные и привязанные карты, переводы, криптопортфель, чат в реальном времени и профиль с верификацией.
+
+- **Рабочая версия (веб):** https://flexbank.online
+- **Проверка связки с API и БД:** https://flexbank.online/status
+- **Backend и Swagger:** https://flexbank.online/api/v1/docs · [flex-be](https://github.com/dsaveliy/flex-be)
 
 ![Frontend CI](https://github.com/dsaveliy/flex-fe/actions/workflows/ci.yml/badge.svg)
 
-## Запуск
+## Стек
 
-Для запуска всей системы на одном компьютере нужны Git и Docker с Compose v2. Клонируйте `flex-be` и `flex-fe` в соседние каталоги. Из корня `flex-fe` выполните:
+React 19 · React Native 0.86 · Expo 57 (Expo Router, dev-client + web) · TypeScript 6 · TanStack Query · i18next.
 
-```bash
-cd ../flex-be/deploy
-cp -n .env.example .env
-docker compose up --build -d --wait
-docker compose --profile tools run --rm seed
-```
+## Основные возможности
 
-Откройте http://localhost:8080. Остановка из того же каталога — `docker compose down`. [Демо-аккаунты и быстрый старт backend](https://github.com/dsaveliy/flex-be#быстрый-старт). Для запуска только frontend на Mac и backend на отдельной машине с Linux см. [инструкцию для двух машин](https://github.com/dsaveliy/flex-be/blob/main/docs/deployment-two-machines.md).
+- **Счета и карты:** баланс в нескольких валютах, выпуск и управление виртуальными картами, привязка внешних карт (`linked-cards`), история операций и фильтры.
+- **Поиск:** полнотекстовый и расширенный поиск по операциям, картам, крипте, новостям и чатам (`/search`, `/find`).
+- **Криптораздел:** портфель, обмен, симуляция пополнений и выводы, продукты Earn, настраиваемая сетка виджетов.
+- **Чат (WebSocket):** общий канал Lobby, личные сообщения (direct), догрузка истории после переподключения, вложения (фото, PDF) и переводы в чате.
+- **Профиль и безопасность:** регистрация, подтверждение email по ссылке, смена email, загрузка аватарки, двухуровневая аутентификация (access/refresh + crypto-сессия), биометрия.
+- **Языки интерфейса (i18n):** русский (`ru`), английский (`en`), белорусский (`be`).
+- **Онбординг и UI Kit:** интерактивный туториал (`/tutorial`), тёмная и светлая темы, переиспользуемые компоненты (`src/ui/`).
 
-Для разработки клиента установите Node.js 22 и npm:
+## Структура проекта
+
+| Путь | Назначение |
+|---|---|
+| `app/` | Экраны и маршрутизация Expo Router (`(auth)`, `(tabs)`, `account`, `profile`, `linked-cards`, `messages`, `search`, `tutorial`, `status`) |
+| `src/features/` | Функциональные модули: `auth`, `cards`, `chat`, `crypto`, `home`, `operations`, `search`, `status`, `tutorial` |
+| `src/api/` | HTTP- и WebSocket-клиент, типы контракта, TanStack Query-хуки и mock-режим |
+| `src/ui/`, `src/theme/` | UI Kit, иконки, токены цветов и типографики |
+| `src/i18n/` | Локализация (`ru`, `en`, `be`) и переключатель языка |
+| `src/providers/` | Провайдеры аутентификации, чата, валюты отображения и приватности баланса |
+| `docs/` | Спецификации экранов и клиентских протоколов |
+
+## Локальная разработка
+
+Нужны Node.js 22 и npm:
 
 ```bash
 npm ci
@@ -25,27 +44,34 @@ cp .env.example .env
 npm run web
 ```
 
-Без адреса API работают mock-данные. Для настоящего локального API укажите в `.env` `EXPO_PUBLIC_API_URL=http://localhost:8080/api/v1` и перезапустите Expo. Откройте адрес, который напечатает Expo (обычно http://localhost:8081). На телефоне вместо localhost используйте доступный адрес сервера; для VPS — `https://flexbank.online/api/v1`.
+- Без `EXPO_PUBLIC_API_URL` приложение работает на встроенных mock-данных.
+- Для подключения к серверу укажите `EXPO_PUBLIC_API_URL=https://flexbank.online/api/v1` (или `http://localhost:8080/api/v1` при локальном запуске Docker) и перезапустите Expo.
+- Полный запуск стека (БД + backend + frontend) через Docker описан в [README backend](https://github.com/dsaveliy/flex-be#быстрый-старт).
+- Нативная разработка: `npx expo run:ios` / `npx expo run:android`, затем `npx expo start --dev-client` (Expo Go не поддерживается).
 
 ## Проверки и сборка
 
 ```bash
 npm run typecheck
+npm run doctor
 npx expo export --platform web --output-dir dist
 ```
 
-Нативная разработка: `npx expo run:ios` / `npx expo run:android`, затем `npx expo start --dev-client`. Используется dev-клиент, Expo Go не подходит. В Docker frontend собирается из Node 22 и раздаётся Caddy 2.
+В CI ([ci.yml](.github/workflows/ci.yml)) на каждом PR проверяются `npm run typecheck` и сборка Docker-образа (`flex-web:ci`).
 
-Проверка связки через браузер: `/status` показывает результат `GET /api/health` из БД через API. В Docker адрес API относительный, `/api/v1`.
-
-## Где узнать больше
+## Документация
 
 Единая документация проекта ведётся в **`flex-be/docs/`**:
 
-- [Оглавление](https://github.com/dsaveliy/flex-be/blob/main/docs/README.md)
-- [CONTRIBUTING — задачи, ветки, первый PR и ревью](https://github.com/dsaveliy/flex-be/blob/main/CONTRIBUTING.md)
+- [Оглавление документации](https://github.com/dsaveliy/flex-be/blob/main/docs/README.md)
+- [OpenAPI-контракт](https://github.com/dsaveliy/flex-be/blob/main/api/openapi.yaml)
+- [CONTRIBUTING — ветки, PR и ревью](https://github.com/dsaveliy/flex-be/blob/main/CONTRIBUTING.md)
 - [Развёртывание и сеть](https://github.com/dsaveliy/flex-be/blob/main/docs/deployment.md)
-- [OpenAPI](https://github.com/dsaveliy/flex-be/blob/main/api/openapi.yaml)
 - [Локальные спецификации экранов и протоколов](docs/README.md)
 
-Команда: Савелий Давыдович (Team Lead / PO, frontend, интеграция), Максим Камыно (frontend, Technical Writer), Родион Храмцов (backend, DevOps), Александр Кукулянский (backend, QA).
+## Команда
+
+- **Савелий Давыдович** — Team Lead / Product Owner, frontend и интеграция
+- **Максим Камыно** — frontend и Technical Writer
+- **Родион Храмцов** — backend и DevOps
+- **Александр Кукулянский** — backend и QA
