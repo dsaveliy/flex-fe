@@ -1,6 +1,7 @@
 import { type Href, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { useSession } from '@/auth';
 import { FlexWordmark, useWebViewport } from '@/ui';
@@ -179,6 +180,44 @@ export function FlexAiWidget({
   } as unknown as ViewStyle;
 
   if (!open) {
+    if (isMobile) {
+      return (
+        <View style={containerStyle}>
+          <Pressable
+            onPress={() => setOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={ai.fabLabel}
+            {...({ dataSet: { flex: 'vol-btn' } } as object)}
+            style={
+              {
+                width: 42,
+                height: 42,
+                borderRadius: 21,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundImage: 'linear-gradient(135deg, #2FA97E 0%, #1C6E52 100%)',
+                borderWidth: 1,
+                borderColor: 'rgba(140, 209, 173, 0.44)',
+                boxShadow:
+                  '0 14px 28px -8px rgba(36, 140, 102, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.34)',
+              } as ViewStyle
+            }
+          >
+            <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
+              <Path
+                d="M12 2.5L14.3 9.2L21 11.5L14.3 13.8L12 20.5L9.7 13.8L3 11.5L9.7 9.2L12 2.5Z"
+                fill="#FFFFFF"
+              />
+              <Path
+                d="M19 3.5L19.8 5.7L22 6.5L19.8 7.3L19 9.5L18.2 7.3L16 6.5L18.2 5.7L19 3.5Z"
+                fill="#A8F7D9"
+              />
+            </Svg>
+          </Pressable>
+        </View>
+      );
+    }
+
     return (
       <View style={containerStyle}>
         <Pressable
