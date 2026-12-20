@@ -1,24 +1,24 @@
 import { useSyncExternalStore } from 'react';
 
-/** «На экран Домой» (нет панели браузера) или компьютер (колонка ширины телефона) */
-const TAB_BAR_QUERY = '(display-mode: standalone), (min-width: 600px)';
+import { WEB_DESKTOP_BREAKPOINT } from './useAppDimensions.web';
+
+/** На мобильном и планшетном вебе (< 960px) показывается нижний объёмный док; на десктопе — левый сайдбар */
+const MOBILE_DOCK_QUERY = `(max-width: ${WEB_DESKTOP_BREAKPOINT - 1}px)`;
 
 function subscribe(onChange: () => void) {
-  const query = window.matchMedia(TAB_BAR_QUERY);
+  const query = window.matchMedia(MOBILE_DOCK_QUERY);
   query.addEventListener('change', onChange);
   return () => query.removeEventListener('change', onChange);
 }
 
 function isShown() {
-  // Safari на iPhone сообщает о запуске с экрана «Домой» только через navigator.standalone
-  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
-  return standalone || window.matchMedia(TAB_BAR_QUERY).matches;
+  return window.matchMedia(MOBILE_DOCK_QUERY).matches;
 }
 
 /**
- * в браузере на телефоне внизу уже есть панель Safari/Chrome, и свой таб-бар над ней
- * выглядит лишним: разделы тогда переключаются из заголовка (SectionSwitch.web.tsx)
+ * На вебе до 960px отображается компактный нижний объёмный таб-бар,
+ * а от 960px и шире навигация переходит в левый сайдбар.
  */
 export function useTabBarShown(): boolean {
-  return useSyncExternalStore(subscribe, isShown, () => true);
+  return useSyncExternalStore(subscribe, isShown, () => false);
 }

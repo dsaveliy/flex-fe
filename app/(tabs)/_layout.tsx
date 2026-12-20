@@ -12,6 +12,8 @@ import { fonts, useTheme } from '@/theme';
  * на Android — Material 3. для web используется `_layout.web.tsx` со
  * своим `GlassTabBar`.
  */
+export const unstable_settings = { initialRouteName: 'home' };
+
 export default function TabsLayout() {
   const { t } = useTranslation();
   const search = useSearchShortcut();
@@ -25,7 +27,7 @@ export default function TabsLayout() {
       minimizeBehavior={search ? "never" : "onScrollDown"}
       labelStyle={{ fontFamily: fonts.medium }}
     >
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>

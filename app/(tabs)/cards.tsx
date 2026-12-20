@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useTutorialHint } from '@/features/tutorial/progress';
 import { TutorialHint } from '@/features/tutorial/TutorialHint';
@@ -24,6 +24,7 @@ import {
   ScreenHeader,
   Skeleton,
   useAppDimensions,
+  useWebViewport,
 } from '@/ui';
 
 /**
@@ -38,6 +39,8 @@ export default function CardsScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { width: screenWidth } = useAppDimensions();
+  const { isDesktop } = useWebViewport();
+  const isWebDesktop = Platform.OS === 'web' && isDesktop;
   const queryClient = useQueryClient();
 
   const { cardId } = useLocalSearchParams<{ cardId?: string }>();
@@ -115,7 +118,20 @@ export default function CardsScreen() {
         }}
         style={{ gap: theme.spacing.xxl, minHeight: heldHeight }}
       >
-        <View style={padded}>
+        <View
+          style={
+            isWebDesktop
+              ? {
+                  width: '100%',
+                  maxWidth: 1140,
+                  alignSelf: 'center',
+                  paddingHorizontal: 32,
+                  paddingTop: 12,
+                  gap: theme.spacing.lg,
+                }
+              : padded
+          }
+        >
           <ScreenHeader
             size="large"
             title={t('cards.title')}
@@ -180,57 +196,132 @@ export default function CardsScreen() {
           <SearchEntry scope="cards" />
         </View>
 
-        {cards.isPending ? (
-          <View style={[padded, { gap: theme.spacing.lg }]}>
-            <Skeleton
-              height={(screenWidth - theme.spacing.xl * 2) / theme.sizes.cardAspectRatio}
-              radius={theme.radii.bankCard}
-            />
-            <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
-              {[0, 1, 2].map((key) => (
-                <Skeleton
-                  key={key}
-                  width={MINI_CARD_WIDTH}
-                  height={MINI_CARD_WIDTH / theme.sizes.cardAspectRatio}
-                  radius={theme.radii.md}
+        {isWebDesktop ? (
+          <View
+            style={{
+              width: '100%',
+              maxWidth: 1140,
+              alignSelf: 'center',
+              paddingHorizontal: 32,
+              flexDirection: 'row',
+              alignItems: 'stretch',
+              gap: 28,
+            }}
+          >
+            {/* Левая колонка: карусель карт + действия */}
+            <View style={{ width: screenWidth, flexShrink: 0, gap: theme.spacing.xl }}>
+              {cards.isPending ? (
+                <View style={{ gap: theme.spacing.lg }}>
+                  <Skeleton
+                    height={(screenWidth - theme.spacing.xl * 2) / theme.sizes.cardAspectRatio}
+                    radius={theme.radii.bankCard}
+                  />
+                  <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
+                    {[0, 1, 2].map((key) => (
+                      <Skeleton
+                        key={key}
+                        width={MINI_CARD_WIDTH}
+                        height={MINI_CARD_WIDTH / theme.sizes.cardAspectRatio}
+                        radius={theme.radii.md}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ) : cards.isError ? (
+                <ErrorState onRetry={() => cards.refetch()} />
+              ) : (
+                <CardPager
+                  cards={list}
+                  index={index}
+                  onIndexChange={changeIndex}
+                  flipped={flipped}
+                  onCardPress={toggleFlip}
+                  onDragStart={unflip}
                 />
-              ))}
+              )}
+
+              {showCardHint && list.length >= 2 && (
+                <TutorialHint label={t('tutorial.cardsHint')} dismiss={dismissCardHint} />
+              )}
+
+              {active ? (
+                <CardActions
+                  card={active}
+                  flipped={flipped}
+                  expanded={expanded}
+                  onToggleExpanded={toggleExpanded}
+                  onToggleFlip={toggleFlip}
+                  onToggleFreeze={toggleFreeze}
+                />
+              ) : null}
             </View>
-          </View>
-        ) : cards.isError ? (
-          <View style={padded}>
-            <ErrorState onRetry={() => cards.refetch()} />
+
+            {/* Правая колонка: операции по выбранной карте на всю высоту */}
+            {active ? (
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <CardTransactions
+                  cardId={active.id}
+                  initialVisibleCount={9}
+                  style={{ flex: 1 }}
+                />
+              </View>
+            ) : null}
           </View>
         ) : (
-          <CardPager
-            cards={list}
-            index={index}
-            onIndexChange={changeIndex}
-            flipped={flipped}
-            onCardPress={toggleFlip}
-            onDragStart={unflip}
-          />
-        )}
+          <>
+            {cards.isPending ? (
+              <View style={[padded, { gap: theme.spacing.lg }]}>
+                <Skeleton
+                  height={(screenWidth - theme.spacing.xl * 2) / theme.sizes.cardAspectRatio}
+                  radius={theme.radii.bankCard}
+                />
+                <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
+                  {[0, 1, 2].map((key) => (
+                    <Skeleton
+                      key={key}
+                      width={MINI_CARD_WIDTH}
+                      height={MINI_CARD_WIDTH / theme.sizes.cardAspectRatio}
+                      radius={theme.radii.md}
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : cards.isError ? (
+              <View style={padded}>
+                <ErrorState onRetry={() => cards.refetch()} />
+              </View>
+            ) : (
+              <CardPager
+                cards={list}
+                index={index}
+                onIndexChange={changeIndex}
+                flipped={flipped}
+                onCardPress={toggleFlip}
+                onDragStart={unflip}
+              />
+            )}
 
-        {showCardHint && list.length >= 2 && (
-          <View style={padded}>
-            <TutorialHint label={t('tutorial.cardsHint')} dismiss={dismissCardHint} />
-          </View>
-        )}
-        {active ? (
-          <View style={[padded, { gap: theme.spacing.xxl }]}>
-            <CardActions
-              card={active}
-              flipped={flipped}
-              expanded={expanded}
-              onToggleExpanded={toggleExpanded}
-              onToggleFlip={toggleFlip}
-              onToggleFreeze={toggleFreeze}
-            />
+            {showCardHint && list.length >= 2 && (
+              <View style={padded}>
+                <TutorialHint label={t('tutorial.cardsHint')} dismiss={dismissCardHint} />
+              </View>
+            )}
+            {active ? (
+              <View style={[padded, { gap: theme.spacing.xxl }]}>
+                <CardActions
+                  card={active}
+                  flipped={flipped}
+                  expanded={expanded}
+                  onToggleExpanded={toggleExpanded}
+                  onToggleFlip={toggleFlip}
+                  onToggleFreeze={toggleFreeze}
+                />
 
-            <CardTransactions cardId={active.id} />
-          </View>
-        ) : null}
+                <CardTransactions cardId={active.id} />
+              </View>
+            ) : null}
+          </>
+        )}
       </View>
     </Screen>
   );

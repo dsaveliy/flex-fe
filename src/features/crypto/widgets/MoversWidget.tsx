@@ -27,11 +27,35 @@ export function MoversWidget({ widget, size, width, height }: WidgetRenderProps)
       onRetry={() => movers.refetch()}
     >
       {size === 'medium' ? (
-        <View style={[styles.row, styles.fill]}>
+        <View style={[styles.row, styles.fill, { gap: width >= 380 ? 10 : 6 }]}>
           {list.slice(0, 4).map((mover) => (
-            <View key={mover.id} style={[styles.cell, { gap: theme.spacing.xxs }]}>
-              <CoinBadge symbol={mover.symbol} color={mover.badgeColor} size={34} />
-              <Text variant="caption" numberOfLines={1}>
+            <View
+              key={mover.id}
+              style={[
+                styles.cell,
+                {
+                  gap: theme.spacing.xs,
+                  paddingVertical: width >= 380 ? 12 : 6,
+                  paddingHorizontal: 4,
+                  borderRadius: 14,
+                  backgroundColor:
+                    width >= 380
+                      ? theme.isDark
+                        ? 'rgba(255, 255, 255, 0.035)'
+                        : 'rgba(36, 140, 102, 0.05)'
+                      : 'transparent',
+                  borderWidth: width >= 380 ? 1 : 0,
+                  borderColor:
+                    width >= 380
+                      ? theme.isDark
+                        ? 'rgba(140, 209, 173, 0.10)'
+                        : 'rgba(36, 140, 102, 0.10)'
+                      : 'transparent',
+                },
+              ]}
+            >
+              <CoinBadge symbol={mover.symbol} color={mover.badgeColor} size={width >= 380 ? 38 : 34} />
+              <Text variant="bodyStrong" numberOfLines={1}>
                 {mover.symbol}
               </Text>
               <Text variant="micro" color={mover.changePercent >= 0 ? 'positive' : 'negative'}>

@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   type SharedValue,
   scrollTo,
@@ -280,7 +280,7 @@ function PagerItem({
       {/* перевёрнутая карта отдаёт фокус VoiceOver реквизитам внутри */}
       <Touchable
         accessible={!flipped}
-        accessibilityRole="button"
+        accessibilityRole={Platform.OS === 'web' ? 'none' : 'button'}
         accessibilityLabel={`${card.productName}, ${t(`cards.kinds.${card.kind}`)}, •••• ${
           card.last4
         }${card.status === 'frozen' ? `, ${t('cards.frozen')}` : ''}`}

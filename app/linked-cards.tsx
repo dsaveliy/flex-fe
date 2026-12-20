@@ -1,19 +1,32 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { ApiError, useCards, useLinkedCards, useUnlinkCard, useUpdateLinkedCard } from '@/api';
 import type { LinkedCard } from '@/api/types';
 import { MAX_CARDS_PER_USER } from '@/features/cards/cardLimits';
 import { operationErrorMessage } from '@/features/operations/operationErrors';
 import { useTheme } from '@/theme';
-import { ErrorState, GlassButton, GlassCard, Screen, Skeleton, Text, TextField } from '@/ui';
+import {
+  ErrorState,
+  GlassButton,
+  GlassCard,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Text,
+  TextField,
+  useWebViewport,
+} from '@/ui';
 
 export default function LinkedCardsScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
+  const { isDesktop } = useWebViewport();
+  const isWeb = Platform.OS === 'web';
+  const isWebDesktop = isWeb && isDesktop;
   const cards = useCards();
   const linked = useLinkedCards();
   const atLimit = (cards.data?.length ?? 0) + (linked.data?.length ?? 0) >= MAX_CARDS_PER_USER;
@@ -21,7 +34,37 @@ export default function LinkedCardsScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: t('cards.linked.title'), headerTintColor: theme.colors.textPrimary }} />
-      <View style={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
+      <View
+        style={
+          isWebDesktop
+            ? {
+                width: '100%',
+                maxWidth: 880,
+                alignSelf: 'center',
+                paddingHorizontal: 32,
+                paddingTop: 12,
+                gap: theme.spacing.lg,
+              }
+            : { padding: theme.spacing.xl, gap: theme.spacing.lg }
+        }
+      >
+        {isWeb ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <GlassButton
+              shape="circle"
+              icon="undo"
+              size={38}
+              accessibilityLabel={t('webBanking.back')}
+              onPress={() => {
+                if (router.canGoBack()) router.back();
+                else router.navigate('/cards');
+              }}
+            />
+            <View style={{ flex: 1 }}>
+              <ScreenHeader size="large" title={t('cards.linked.title')} />
+            </View>
+          </View>
+        ) : null}
         {linked.isPending ? <Skeleton height={88} /> : linked.isError ? (
           <ErrorState onRetry={() => linked.refetch()} />
         ) : linked.data.length === 0 ? (

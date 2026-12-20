@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   Extrapolation,
@@ -32,6 +32,7 @@ export function EditControls({ editing, onEdit, onDone, onAdd }: EditControlsPro
   const { t } = useTranslation();
   const theme = useTheme();
   const { reduceMotion } = useAccessibilityFlags();
+  const isWeb = Platform.OS === 'web';
   const size = theme.sizes.avatarLarge;
   const gap = theme.spacing.sm;
   const wide = size * 2 + gap;
@@ -69,6 +70,41 @@ export function EditControls({ editing, onEdit, onDone, onAdd }: EditControlsPro
   const labelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.4, 1], [0, 1], Extrapolation.CLAMP),
   }));
+
+  // На вебе аватара профиля справа сверху нет — кнопка редактирования аккуратно выровнена по правому краю
+  if (isWeb) {
+    return (
+      <View style={[styles.row, { gap }]}>
+        {editing ? (
+          <>
+            <GlassButton
+              shape="circle"
+              icon="plus"
+              size={size}
+              onPress={onAdd}
+              accessibilityLabel={t('crypto.addWidget')}
+            />
+            <GlassButton
+              label={t('crypto.done')}
+              accent
+              size={size}
+              onPress={onDone}
+              accessibilityLabel={t('crypto.done')}
+            />
+          </>
+        ) : (
+          <GlassButton
+            shape="circle"
+            icon="pencil"
+            accent
+            size={size}
+            onPress={onEdit}
+            accessibilityLabel={t('crypto.edit')}
+          />
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.row, { gap }]}>

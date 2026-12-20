@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#132A23" />
+      <stop offset="1" stop-color="#07100D" />
+    </linearGradient>
+    <linearGradient id="l" x1="6.4" y1="5.2" x2="19.4" y2="27.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2EB685" />
+      <stop offset="1" stop-color="#196D4F" />
+    </linearGradient>
+    <radialGradient id="sh" cx="18.0" cy="21.2" r="8.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#051610" stop-opacity="0.40" />
+      <stop offset="1" stop-color="#051610" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="r" x1="14" y1="26.2" x2="29" y2="10.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60DFAF" />
+      <stop offset="1" stop-color="#A8F7D9" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <g transform="translate(10 10) scale(1.375)">
+    <path d="M17.8 26.6C10.6 26.8 5.0 21.2 5.6 12.8C6.0 7.6 9.2 4.8 12.6 5.6C16.2 6.4 18.4 11.8 18.8 21.0C18.9 24.0 18.8 26.5 17.8 26.6Z" fill="url(#l)" />
+    <path d="M17.8 26.6C10.6 26.8 5.0 21.2 5.6 12.8C6.0 7.6 9.2 4.8 12.6 5.6C16.2 6.4 18.4 11.8 18.8 21.0C18.9 24.0 18.8 26.5 17.8 26.6Z" fill="url(#sh)" />
+    <path d="M16.0 26.6C15.0 26.6 14.4 26.0 14.6 24.6C15.6 17.8 19.6 12.0 25.0 11.0C28.0 10.4 29.8 13.0 29.0 16.8C27.6 22.8 22.4 26.6 16.0 26.6Z" fill="url(#r)" />
+  </g>
+</svg>

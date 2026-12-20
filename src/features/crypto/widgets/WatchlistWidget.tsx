@@ -41,7 +41,12 @@ export function WatchlistWidget({ widget, width, height }: WidgetRenderProps) {
               </Text>
             </View>
             {asset.trend.series ? (
-              <Sparkline data={asset.trend.series} width={52} height={22} strokeWidth={1.5} />
+              <Sparkline
+                data={asset.trend.series}
+                width={width >= 440 ? 96 : width >= 340 ? 68 : 52}
+                height={24}
+                strokeWidth={1.6}
+              />
             ) : null}
             <View style={styles.end}>
               <Text variant="bodyStrong" numberOfLines={1}>

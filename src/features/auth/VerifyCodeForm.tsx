@@ -1,17 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { api, USE_MOCK_API } from '@/api';
 import type { VerificationChannel } from '@/api/types';
-import { useResendCode, useVerifyContact } from '@/auth';
+import { useLogin, useResendCode, useVerifyContact } from '@/auth';
 import { useTheme } from '@/theme';
 import { GlassButton, Text, TextField, Touchable } from '@/ui';
 
 import { AuthNotice, AuthScreen } from './AuthScreen';
 import { authErrorMessage, formatWait } from './authErrors';
+import { clearPendingCredentials, consumePendingCredentials } from './pendingCredentials';
 import { useCountdown } from './useCountdown';
 
 const CODE_LENGTH = 6;
@@ -30,6 +31,8 @@ export function VerifyCodeForm() {
   const steps = (params.channels ?? 'phone,email').split(',').filter(isChannel);
   const verify = useVerifyContact();
   const resend = useResendCode();
+  const login = useLogin();
+  const finishingRef = useRef(false);
   const checkEmail = useMutation({ mutationFn: () => api.getVerificationStatus(params.verificationId) });
   const [index, setIndex] = useState(0);
   const [code, setCode] = useState('');
@@ -39,11 +42,36 @@ export function VerifyCodeForm() {
   const channel = steps[index];
   const emailLink = channel === 'email' && params.emailLink === '1';
 
-  const finish = () => router.dismissTo({ pathname: '/login', params: { registered: '1' } });
+  const fallbackToLogin = useCallback(() => {
+    clearPendingCredentials();
+    router.dismissTo({ pathname: '/login', params: { registered: '1' } });
+  }, []);
+
+  const finish = useCallback(() => {
+    if (finishingRef.current) return;
+    finishingRef.current = true;
+
+    const creds = consumePendingCredentials(params.verificationId);
+    if (!creds) {
+      fallbackToLogin();
+      return;
+    }
+
+    login.mutate(creds, {
+      onSuccess: () => {
+        if (Platform.OS === 'web') {
+          router.replace('/home');
+        }
+      },
+      onError: () => {
+        fallbackToLogin();
+      },
+    });
+  }, [fallbackToLogin, login, params.verificationId]);
 
   useEffect(() => {
     if (!channel) finish();
-  }, [channel]);
+  }, [channel, finish]);
 
   const submit = (value: string) => {
     if (!channel) return;
@@ -101,8 +129,8 @@ export function VerifyCodeForm() {
         <>
           {error ? <AuthNotice text={error} tone="warning" /> : null}
           <GlassButton
-            label={t('auth.verify.checkEmail')}
-            onPress={checkEmail.isPending ? undefined : () => {
+            label={login.isPending ? t('auth.login.submitting') : t('auth.verify.checkEmail')}
+            onPress={checkEmail.isPending || login.isPending ? undefined : () => {
               setError(null);
               checkEmail.mutate(undefined, {
                 onSuccess: ({ remaining }) => {
@@ -113,7 +141,13 @@ export function VerifyCodeForm() {
               });
             }}
           />
-          <GlassButton label={t('auth.verify.backToLogin')} onPress={() => router.dismissTo('/login')} />
+          <GlassButton
+            label={t('auth.verify.backToLogin')}
+            onPress={() => {
+              clearPendingCredentials();
+              router.dismissTo('/login');
+            }}
+          />
         </>
       ) : (
         <TextField
@@ -127,7 +161,7 @@ export function VerifyCodeForm() {
           textContentType="oneTimeCode"
           maxLength={CODE_LENGTH}
           autoFocus
-          editable={!verify.isPending}
+          editable={!verify.isPending && !login.isPending}
           error={error}
           hint={__DEV__ && USE_MOCK_API ? t('auth.verify.mockHint', { code: MOCK_OTP }) : undefined}
         />

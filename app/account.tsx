@@ -1,9 +1,10 @@
 import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { USE_MOCK_API, useChatUnreadCount, useUser } from '@/api';
 import { useLogout } from '@/auth';
+import { WebSettingsScreen } from '@/features/account/WebSettingsScreen';
 import { AuthDebugCard } from '@/features/auth/AuthDebugCard';
 import { CryptoSecurityCard } from '@/features/auth/CryptoSecurityCard';
 import { UnreadBadge } from '@/features/chat/ChatListRow';
@@ -30,6 +31,13 @@ import {
  * системный прозрачный хедер даёт стеклянную кнопку «назад» и свайп от края.
  */
 export default function AccountScreen() {
+  if (Platform.OS === 'web') {
+    return <WebSettingsScreen />;
+  }
+  return <NativeAccountScreen />;
+}
+
+function NativeAccountScreen() {
   const { t } = useTranslation();
   const searchShortcut = useSearchShortcut();
   const theme = useTheme();

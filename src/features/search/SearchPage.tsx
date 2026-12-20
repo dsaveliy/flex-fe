@@ -2,11 +2,24 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useCryptoSession, useSession } from '@/auth';
 import { getIntlLocale } from '@/i18n';
 import { useTheme } from '@/theme';
-import { Chip, ErrorState, GlassCard, Icon, ListRow, Screen, SearchField, Text, Touchable } from '@/ui';
+import {
+  Chip,
+  ErrorState,
+  GlassButton,
+  GlassCard,
+  Icon,
+  ListRow,
+  Screen,
+  ScreenHeader,
+  SearchField,
+  Text,
+  Touchable,
+  useWebViewport,
+} from '@/ui';
 import { CRYPTO_SECTIONS } from '@/features/crypto/cryptoSections';
 import { pageSize, searchData, type Hit, type Kind, type Scope, type Sort } from './source';
 
@@ -36,6 +49,9 @@ export function SearchPage() {
 function SearchForm({ scope }: { scope: Scope }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { isDesktop } = useWebViewport();
+  const isWeb = Platform.OS === 'web';
+  const isWebDesktop = isWeb && isDesktop;
   const session = useSession();
   const signedIn = session.status === 'signedIn';
   const unlocked = Boolean(useCryptoSession().token);
@@ -72,8 +88,41 @@ function SearchForm({ scope }: { scope: Scope }) {
   const sections = scope !== 'cards' && signedIn && unlocked && q && !filtered
     ? CRYPTO_SECTIONS.filter(s => t('crypto.sections.' + s.id).toLowerCase().includes(q.toLowerCase())) : [];
   return <Screen keyboardShouldPersistTaps="handled">
-    <View style={{ paddingHorizontal: theme.spacing.xl, gap: theme.spacing.lg }}>
-      <Text variant="title">{t('search.' + scope)}</Text>
+    <View
+      style={
+        isWebDesktop
+          ? {
+              width: '100%',
+              maxWidth: 960,
+              alignSelf: 'center',
+              paddingHorizontal: 32,
+              paddingTop: 12,
+              gap: theme.spacing.lg,
+            }
+          : { paddingHorizontal: theme.spacing.xl, gap: theme.spacing.lg }
+      }
+    >
+      {isWeb ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          {!isWebDesktop ? (
+            <GlassButton
+              shape="circle"
+              icon="undo"
+              size={38}
+              accessibilityLabel={t('webBanking.back')}
+              onPress={() => {
+                if (router.canGoBack()) router.back();
+                else router.navigate('/home');
+              }}
+            />
+          ) : null}
+          <View style={{ flex: 1 }}>
+            <ScreenHeader size="large" title={t('search.' + scope)} />
+          </View>
+        </View>
+      ) : (
+        <Text variant="title">{t('search.' + scope)}</Text>
+      )}
       <SearchField placeholder={t('search.query')} value={text} onChangeText={setText} />
       <View style={wrap}><Chip label={t('search.filters')} selected={expanded || filtered} onPress={() => setExpanded(!expanded)} />
         {filtered && <Chip label={t('search.reset')} onPress={reset} />}</View>

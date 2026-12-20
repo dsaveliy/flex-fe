@@ -74,7 +74,7 @@ export function ScreenHeader({
       </SectionSwitch>
       <View style={[styles.row, { gap: theme.spacing.sm }]}>
         {actions}
-        {hideAvatar ? null : (
+        {hideAvatar || Platform.OS === 'web' ? null : (
           <AvatarButton size={large ? theme.sizes.avatarLarge : theme.sizes.avatar} />
         )}
       </View>

@@ -3,10 +3,11 @@ import { launchImageLibraryAsync, UIImagePickerPreferredAssetRepresentationMode 
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { api, queryKeys, useUser } from '@/api';
 import { isValidEmail, normalizeEmail } from '@/auth/validation';
+import { WebSettingsScreen } from '@/features/account/WebSettingsScreen';
 import { authErrorMessage } from '@/features/auth/authErrors';
 import { useTheme } from '@/theme';
 import { GlassButton, GlassCard, ProfileAvatar, Screen, Skeleton, Text, TextField } from '@/ui';
@@ -14,6 +15,13 @@ import { GlassButton, GlassCard, ProfileAvatar, Screen, Skeleton, Text, TextFiel
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 export default function ProfileScreen() {
+  if (Platform.OS === 'web') {
+    return <WebSettingsScreen />;
+  }
+  return <NativeProfileScreen />;
+}
+
+function NativeProfileScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const user = useUser();

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
@@ -78,8 +79,10 @@ export function Icon({ name, size = 22, color, strokeWidth = 1.8 }: IconProps) {
     fill: 'none',
   };
 
+  const a11yProps = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true };
+
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden>
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...a11yProps}>
       {name === 'home' && (
         <>
           <Path d="M4 10.5 12 4l8 6.5" {...common} />

@@ -90,6 +90,11 @@ export function Screen({
         theme.spacing.xxl
       : theme.spacing.xxl);
 
+  const pushedDesktopStyle: ViewStyle | undefined =
+    isWeb && headerHeight > 0
+      ? { width: '100%', maxWidth: 880, alignSelf: 'center' }
+      : undefined;
+
   const content = scrollable ? (
     <Animated.ScrollView
       {...scrollProps}
@@ -101,6 +106,7 @@ export function Screen({
           paddingTop: topInset,
           paddingBottom: bottomInset,
         },
+        pushedDesktopStyle,
         contentContainerStyle,
       ]}
       refreshControl={
@@ -122,6 +128,7 @@ export function Screen({
       style={[
         styles.fill,
         { paddingTop: insets.top + theme.spacing.sm, paddingBottom: bottomInset },
+        pushedDesktopStyle,
         contentContainerStyle,
       ]}
     >
@@ -131,17 +138,19 @@ export function Screen({
 
   return (
     <View style={[styles.fill, style]}>
-      <LinearGradient
-        colors={[
-          theme.colors.backgroundTop,
-          theme.colors.backgroundMid,
-          theme.colors.backgroundBottom,
-        ]}
-        locations={[0, 0.5, 1]}
-        start={{ x: 0.2, y: 0 }}
-        end={{ x: 0.8, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      {!isWeb ? (
+        <LinearGradient
+          colors={[
+            theme.colors.backgroundTop,
+            theme.colors.backgroundMid,
+            theme.colors.backgroundBottom,
+          ]}
+          locations={[0, 0.5, 1]}
+          start={{ x: 0.2, y: 0 }}
+          end={{ x: 0.8, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       <ScreenBackdrop />
       {content}
     </View>

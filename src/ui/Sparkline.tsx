@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Platform } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
@@ -55,7 +56,11 @@ export function Sparkline({
   const color = resolvedTone === 'positive' ? theme.colors.positive : theme.colors.negative;
 
   return (
-    <Svg width={width} height={height} accessibilityElementsHidden>
+    <Svg
+      width={width}
+      height={height}
+      {...(Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true })}
+    >
       <Path
         d={path}
         stroke={color}

@@ -118,18 +118,20 @@ export function MiniCard({ card, index, progress, onPress, selected }: MiniCardP
               ) : null}
             </View>
 
-            <View style={[styles.row, styles.bottom]}>
-              <View style={[styles.row, styles.bottom, { gap: theme.spacing.xxs, flexShrink: 1 }]}>
+            <View style={[styles.row, styles.bottom, { gap: 4 }]}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text variant="micro" numberOfLines={1} style={{ color: skin.ink, opacity: 0.72, fontSize: 9, lineHeight: 11 }}>
+                  {card.balance.currency}
+                </Text>
                 <PrivateAmount maskVariant="bodyStrong" maskColorValue={skin.ink}>
-                  <Text variant="bodyStrong" numberOfLines={1} style={{ color: skin.ink }}>
+                  <Text variant="bodyStrong" numberOfLines={1} style={{ color: skin.ink, fontSize: 12, lineHeight: 15 }}>
                     {formatMoney(card.balance, { withCurrency: false })}
                   </Text>
                 </PrivateAmount>
-                <Text variant="micro" style={{ color: skin.ink, opacity: 0.7 }}>
-                  {card.balance.currency}
-                </Text>
               </View>
-              <CardBrandMark brand={card.brand} ink={skin.ink} unit={UNIT} />
+              <View style={{ flexShrink: 0 }}>
+                <CardBrandMark brand={card.brand} ink={skin.ink} unit={UNIT} />
+              </View>
             </View>
           </View>
         </View>

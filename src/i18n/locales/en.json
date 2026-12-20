@@ -12,7 +12,40 @@
   "tabs": {
     "home": "Home",
     "crypto": "Crypto",
-    "cards": "Cards"
+    "cards": "Cards",
+    "messages": "Chats",
+    "settings": "Settings"
+  },
+  "webBanking": {
+    "searchPlaceholder": "Search Flex...",
+    "newTransfer": "New transfer",
+    "backToSite": "Back to Flex site",
+    "back": "Back",
+    "allChats": "All chats",
+    "newChat": "New chat",
+    "settingsTitle": "Settings",
+    "settingsSubtitle": "Manage your account, security, and appearance",
+    "accountSection": "Account & details",
+    "preferencesSection": "Interface & privacy",
+    "securitySection": "Security & cards",
+    "sessionSection": "Session",
+    "jwsProtection": "Two-level JWS protection",
+    "jwsProtectionHint": "Banking & crypto tokens isolated",
+    "cardActive": "Active · View details →",
+    "cardActiveShort": "Active",
+    "cardFrozen": "Frozen",
+    "mobileGate": {
+      "badge": "Flex App · PWA",
+      "titleLead": "On mobile, Flex works ",
+      "titleAccent": "as an app",
+      "desc": "The mobile browser shows the public website only. For banking, biometrics, and instant alerts, install the Flex app or add the web app to your Home Screen. Web Banking is available in desktop browsers.",
+      "pwaTitle": "Quick Web App (PWA) install",
+      "iosStep": "In Safari, tap Share (↑) → Add to Home Screen",
+      "androidStep": "In Chrome menu (⋮), tap Install app",
+      "genericStep": "Open your browser menu and add flexbank.online to your Home Screen",
+      "ctaInstall": "Install app →",
+      "ctaHome": "Back to website"
+    }
   },
   "nav": {
     "title": "Sections",

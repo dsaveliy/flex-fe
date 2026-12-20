@@ -17,6 +17,7 @@ import { Text } from './Text';
 /** соответствие имени маршрута и иконки; держать в синхронизации с `app/(tabs)` */
 const TAB_ICONS: Record<string, IconName> = {
   index: 'home',
+  home: 'home',
   crypto: 'crypto',
   cards: 'cards',
   find: 'search',

@@ -31,7 +31,11 @@ export function WidgetCard({
   const theme = useTheme();
 
   return (
-    <GlassCard padding={theme.spacing.lg} style={{ width, height }} contentStyle={styles.fill}>
+    <GlassCard
+      padding={theme.spacing.lg}
+      style={{ width, height, overflow: 'hidden' }}
+      contentStyle={styles.fill}
+    >
       {title ? (
         <View style={[styles.header, { gap: theme.spacing.xs, marginBottom: theme.spacing.sm }]}>
           {icon ? <Icon name={icon} size={14} color={theme.colors.textMuted} /> : null}

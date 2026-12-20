@@ -22,6 +22,7 @@ import {
 } from '@/api';
 import { type ThemeColors, useTheme } from '@/theme';
 import {
+  GlassButton,
   Icon,
   Screen,
   SearchField,
@@ -29,6 +30,7 @@ import {
   Touchable,
   useBrowserBarInset,
   useKeyboardInset,
+  useWebViewport,
 } from '@/ui';
 import { formatTime } from '@/utils/format';
 
@@ -176,12 +178,80 @@ export function ChatRoomScreen() {
     [open, moneyError],
   );
   const clearFocus = useCallback(() => setFocusMessageId(null), []);
+  const { isDesktop } = useWebViewport();
+  const isWeb = Platform.OS === 'web';
+  const isWebDesktop = isWeb && isDesktop;
+
+  const webHeader = isWeb ? (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        paddingHorizontal: isWebDesktop ? 24 : theme.spacing.lg,
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: theme.colors.divider,
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
+        <GlassButton
+          shape="circle"
+          icon="undo"
+          size={38}
+          accessibilityLabel={t('webBanking.allChats')}
+          onPress={() => {
+            if (router.canGoBack()) router.back();
+            else router.navigate('/messages');
+          }}
+        />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text variant="headline" numberOfLines={1}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text
+              variant="caption"
+              color={(direct || support) && !peerOnline ? 'textMuted' : 'accent'}
+              numberOfLines={1}
+            >
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {staffView && !room.closedAt && me?.isStaff ? (
+          <GlassButton
+            shape="circle"
+            icon="check"
+            accent
+            size={38}
+            accessibilityLabel={t('chat.support.close')}
+            onPress={closeTicket}
+          />
+        ) : null}
+        <GlassButton
+          shape="circle"
+          icon={searching ? 'close' : 'search'}
+          size={38}
+          accessibilityLabel={t(searching ? 'chat.search.close' : 'chat.search.open')}
+          onPress={() => setSearching((value) => !value)}
+        />
+      </View>
+    </View>
+  ) : null;
 
   return (
     <Screen
       scrollable={false}
       contentBottomInset={0}
-      contentContainerStyle={{ paddingTop: headerHeight }}
+      contentContainerStyle={{
+        paddingTop: isWeb ? 0 : headerHeight,
+        ...(isWebDesktop ? { width: '100%', maxWidth: 960, alignSelf: 'center' as const } : null),
+      }}
     >
       <Stack.Screen
         options={{
@@ -216,6 +286,8 @@ export function ChatRoomScreen() {
           ),
         }}
       />
+
+      {webHeader}
 
       <KeyboardAvoidingView
         style={styles.fill}

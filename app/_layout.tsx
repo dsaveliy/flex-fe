@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { restoreLanguageOnce } from '@/i18n';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useSession } from '@/auth';
 import { showsTutorialAutomatically, useTutorialProgress } from '@/features/tutorial/progress';
@@ -10,6 +10,7 @@ import { SearchShortcut } from '@/features/search/SearchShortcut';
 import { AppProviders } from '@/providers/AppProviders';
 import { darkTheme, palette } from '@/theme';
 import { useAppFonts } from '@/theme/useAppFonts';
+import { WebBankingShell } from '@/ui/WebBankingShell';
 
 // Глобальные веб-стили (SASS/SCSS). Expo Router требует импортировать
 // глобальный CSS именно в корневом layout; на native-платформах этот
@@ -37,13 +38,16 @@ export default function RootLayout() {
   );
 }
 
-/** экраны поверх табов: прозрачная системная шапка со стеклянной кнопкой «назад» */
-const PUSH_SCREEN_OPTIONS = {
-  headerShown: true,
-  headerTransparent: true,
-  headerBackButtonDisplayMode: 'minimal' as const,
-  headerTintColor: palette.accent,
-};
+/** экраны поверх табов: на iOS/Android прозрачная системная шапка, на web — собственный хедер в стиле Obsidian Fluid */
+const PUSH_SCREEN_OPTIONS =
+  Platform.OS === 'web'
+    ? { headerShown: false }
+    : {
+        headerShown: true,
+        headerTransparent: true,
+        headerBackButtonDisplayMode: 'minimal' as const,
+        headerTintColor: palette.accent,
+      };
 
 const OPERATION_SHEETS = [
   'transfer',
@@ -76,7 +80,8 @@ function RootStack() {
   const signedIn = status === 'signedIn';
 
   return (
-    <Stack screenLayout={({ route, children }) => <SearchShortcut routeName={route.name}>{children}</SearchShortcut>} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+    <WebBankingShell signedIn={signedIn} needsGuide={needsGuide}>
+      <Stack screenLayout={({ route, children }) => <SearchShortcut routeName={route.name}>{children}</SearchShortcut>} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
       <Stack.Protected guard={signedIn && !needsGuide}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="account" options={PUSH_SCREEN_OPTIONS} />
@@ -107,9 +112,17 @@ function RootStack() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      {/* Публичный motion-сайт Flex доступен в браузере вне зависимости от статуса сессии */}
+      <Stack.Protected guard={Platform.OS === 'web'}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="tariffs" />
+        <Stack.Screen name="tech" />
+        <Stack.Screen name="download" />
+      </Stack.Protected>
       {/* Публичная диагностика идёт после экранов, которые открываются при смене сессии. */}
       <Stack.Screen name="status" />
       <Stack.Screen name="search" options={PUSH_SCREEN_OPTIONS} />
     </Stack>
+    </WebBankingShell>
   );
 }

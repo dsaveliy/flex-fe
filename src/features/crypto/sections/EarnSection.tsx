@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useEarnProducts } from '@/api';
 import { useTheme } from '@/theme';
-import { CoinBadge, GlassButton, GlassCard, Text } from '@/ui';
+import { CoinBadge, GlassButton, GlassCard, Text, useWebViewport } from '@/ui';
 import { formatPercent } from '@/utils/format';
 
 import { SectionState } from './SectionState';
@@ -13,6 +13,8 @@ import { SectionState } from './SectionState';
 export function EarnSection() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { isDesktop } = useWebViewport();
+  const isWebDesktop = Platform.OS === 'web' && isDesktop;
   const products = useEarnProducts();
 
   if (!products.data) {
@@ -24,8 +26,19 @@ export function EarnSection() {
       <Text variant="body" color="textMuted">
         {t('crypto.earn.subtitle')}
       </Text>
-      {products.data.map((product) => (
-        <GlassCard key={product.id} padding={theme.spacing.lg}>
+      <View
+        style={
+          isWebDesktop
+            ? { flexDirection: 'row', flexWrap: 'wrap', gap: 16 }
+            : { gap: theme.spacing.md }
+        }
+      >
+        {products.data.map((product) => (
+          <GlassCard
+            key={product.id}
+            padding={theme.spacing.lg}
+            style={isWebDesktop ? { width: '48.8%' as unknown as number, flexGrow: 1, minWidth: 320 } : undefined}
+          >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
             <CoinBadge symbol={product.symbol} color={product.badgeColor} size={40} />
             <View style={{ flex: 1 }}>
@@ -65,6 +78,7 @@ export function EarnSection() {
           </View>
         </GlassCard>
       ))}
+      </View>
     </View>
   );
 }

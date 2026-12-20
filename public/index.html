@@ -20,6 +20,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Flex" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
     <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
 
     <!--
@@ -28,28 +29,28 @@
     -->
     <link
       rel="preload"
-      href="/assets/fonts/inter-400-v1.woff2"
+      href="/fonts/inter-400-v1.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/assets/fonts/inter-500-v1.woff2"
+      href="/fonts/inter-500-v1.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/assets/fonts/inter-600-v1.woff2"
+      href="/fonts/inter-600-v1.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="/assets/fonts/inter-700-v1.woff2"
+      href="/fonts/inter-700-v1.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -73,29 +74,37 @@
     <style id="flex-web">
       @font-face {
         font-family: 'Inter_400Regular';
-        src: url('/assets/fonts/inter-400-v1.woff2') format('woff2');
+        src: url('/fonts/inter-400-v1.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
         font-display: swap;
       }
       @font-face {
         font-family: 'Inter_500Medium';
-        src: url('/assets/fonts/inter-500-v1.woff2') format('woff2');
+        src: url('/fonts/inter-500-v1.woff2') format('woff2');
+        font-weight: 500;
+        font-style: normal;
         font-display: swap;
       }
       @font-face {
         font-family: 'Inter_600SemiBold';
-        src: url('/assets/fonts/inter-600-v1.woff2') format('woff2');
+        src: url('/fonts/inter-600-v1.woff2') format('woff2');
+        font-weight: 600;
+        font-style: normal;
         font-display: swap;
       }
       @font-face {
         font-family: 'Inter_700Bold';
-        src: url('/assets/fonts/inter-700-v1.woff2') format('woff2');
+        src: url('/fonts/inter-700-v1.woff2') format('woff2');
+        font-weight: 700;
+        font-style: normal;
         font-display: swap;
       }
 
-      /* фон темы с первого кадра: без белой вспышки до загрузки JS */
+      /* фон темы с первого кадра: Obsidian Fluid без белой вспышки до загрузки JS */
       html,
       body {
-        background: #0b1512;
+        background: #07100d;
       }
       body {
         overscroll-behavior: none;
@@ -104,16 +113,17 @@
         text-size-adjust: 100%;
       }
 
-      /* заставка до первого рендера React: знак Flex на фоне приложения */
+      /* заставка до первого рендера React: знак Flex на фоне Obsidian Fluid */
       .flex-splash {
         flex: 1;
         display: flex;
         align-items: center;
         justify-content: center;
         background:
-          radial-gradient(circle at 15% 10%, rgba(70, 207, 160, 0.28), rgba(70, 207, 160, 0) 45%),
-          radial-gradient(circle at 95% 30%, rgba(111, 168, 240, 0.16), rgba(111, 168, 240, 0) 40%),
-          #0b1512;
+          radial-gradient(circle at 18% 12%, rgba(70, 207, 160, 0.24), rgba(70, 207, 160, 0) 46%),
+          radial-gradient(circle at 86% 26%, rgba(111, 168, 240, 0.16), rgba(111, 168, 240, 0) 44%),
+          radial-gradient(circle at 42% 88%, rgba(176, 160, 240, 0.14), rgba(176, 160, 240, 0) 44%),
+          #07100d;
       }
       .flex-splash svg {
         width: 72px;
@@ -133,9 +143,7 @@
       }
 
       /*
-        iPhone (Safari и Chrome — оба на WebKit): страница во весь экран, под нижней панелью адреса,
-        как у сайтов с обычной прокруткой. сколько её закрывает панель, приложение считает само
-        (useBrowserBarInset.web.ts) и добавляет отступ внизу прокрутки
+        iPhone (Safari и Chrome — оба на WebKit): страница во весь экран, под нижней панелью адреса.
       */
       @supports (-webkit-touch-callout: none) {
         @media (max-width: 599px) {
@@ -150,31 +158,16 @@
         }
       }
 
-      /* компьютер: колонка ширины телефона по центру (ширина — APP_MAX_WIDTH в useAppDimensions.web.ts) */
+      /* полноценный адаптивный веб на компьютере и планшете (без рамки 440px) */
       @media (min-width: 600px) {
         html,
         body {
-          background:
-            radial-gradient(circle at 20% 15%, rgba(70, 207, 160, 0.16), rgba(70, 207, 160, 0) 40%),
-            radial-gradient(
-              circle at 85% 80%,
-              rgba(111, 168, 240, 0.12),
-              rgba(111, 168, 240, 0) 40%
-            ),
-            #070d0b;
+          background: #07100d;
         }
         #root {
           width: 100%;
-          max-width: 440px;
-          height: calc(100% - 48px);
-          margin: 24px auto;
-          border-radius: 36px;
+          height: 100%;
           overflow: hidden;
-          box-shadow:
-            0 0 0 1px rgba(255, 255, 255, 0.08),
-            0 40px 100px rgba(0, 0, 0, 0.55);
-          /* position: fixed у потомков остаётся внутри колонки */
-          transform: translateZ(0);
         }
       }
     </style>
@@ -184,9 +177,33 @@
     <noscript>Для работы Flex включите JavaScript.</noscript>
     <div id="root">
       <div class="flex-splash" aria-hidden="true">
-        <svg viewBox="3 7 25 23">
-          <path d="M16 29c0-7.2 4.4-13 11.5-14.4C27 22 22.6 27.3 16 29z" fill="#8CD1AD" />
-          <path d="M16 29C16 18.6 10.2 10.3 3 8c0 11 5.6 18.7 13 21z" fill="#3BA57E" />
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient id="splash-leaf-l" x1="6.4" y1="5.2" x2="19.4" y2="27.2" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#2EB685" />
+              <stop offset="1" stop-color="#196D4F" />
+            </linearGradient>
+            <radialGradient id="splash-leaf-sh" cx="18.0" cy="21.2" r="8.2" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#051610" stop-opacity="0.40" />
+              <stop offset="1" stop-color="#051610" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="splash-leaf-r" x1="14" y1="26.2" x2="29" y2="10.2" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#60DFAF" />
+              <stop offset="1" stop-color="#A8F7D9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M17.8 26.6C10.6 26.8 5.0 21.2 5.6 12.8C6.0 7.6 9.2 4.8 12.6 5.6C16.2 6.4 18.4 11.8 18.8 21.0C18.9 24.0 18.8 26.5 17.8 26.6Z"
+            fill="url(#splash-leaf-l)"
+          />
+          <path
+            d="M17.8 26.6C10.6 26.8 5.0 21.2 5.6 12.8C6.0 7.6 9.2 4.8 12.6 5.6C16.2 6.4 18.4 11.8 18.8 21.0C18.9 24.0 18.8 26.5 17.8 26.6Z"
+            fill="url(#splash-leaf-sh)"
+          />
+          <path
+            d="M16.0 26.6C15.0 26.6 14.4 26.0 14.6 24.6C15.6 17.8 19.6 12.0 25.0 11.0C28.0 10.4 29.8 13.0 29.0 16.8C27.6 22.8 22.4 26.6 16.0 26.6Z"
+            fill="url(#splash-leaf-r)"
+          />
         </svg>
       </div>
     </div>
