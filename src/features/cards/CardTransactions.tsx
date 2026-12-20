@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ApiError, useTransactions } from '@/api';
@@ -36,7 +36,15 @@ const FILTER_ICON = 18;
  * операции выбранной карты. справа в шапке — фильтр по периоду (системное
  * меню с галочкой) и «Все ›», раскрывающее список целиком на месте.
  */
-export function CardTransactions({ cardId }: { cardId: string }) {
+export function CardTransactions({
+  cardId,
+  initialVisibleCount = COLLAPSED_COUNT,
+  style,
+}: {
+  cardId: string;
+  initialVisibleCount?: number;
+  style?: ViewStyle;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { reduceMotion } = useAccessibilityFlags();
@@ -65,8 +73,8 @@ export function CardTransactions({ cardId }: { cardId: string }) {
     setQuery('');
   };
   const items = transactions.data ?? [];
-  const visible = showAll ? items : items.slice(0, COLLAPSED_COUNT);
-  const canExpand = search.trim() === query && items.length > COLLAPSED_COUNT;
+  const visible = showAll ? items : items.slice(0, initialVisibleCount);
+  const canExpand = search.trim() === query && items.length > initialVisibleCount;
 
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.lg }}>
@@ -109,7 +117,7 @@ export function CardTransactions({ cardId }: { cardId: string }) {
   );
 
   return (
-    <GlassCard title={t('cards.transactions')} headerRight={header}>
+    <GlassCard title={t('cards.transactions')} headerRight={header} style={style}>
       <View style={{ gap: theme.spacing.sm, marginBottom: theme.spacing.sm }}>
         <SearchField
           size="small"
@@ -146,7 +154,7 @@ export function CardTransactions({ cardId }: { cardId: string }) {
             <Animated.View
               key={tx.id}
               entering={
-                reduceMotion
+                reduceMotion || Platform.OS === 'web'
                   ? undefined
                   : FadeInDown.delay(Math.min(index, 8) * 35).duration(theme.durations.normal)
               }

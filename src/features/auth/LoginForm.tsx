@@ -1,18 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type TextInput, View } from 'react-native';
+import { Platform, type TextInput, View } from 'react-native';
 
-import { isApiError, USE_MOCK_API } from '@/api';
+import { isApiError } from '@/api';
 import { useLogin, useSession } from '@/auth';
 import { useTheme } from '@/theme';
-import { Chip, GlassButton, Text, TextField } from '@/ui';
+import { GlassButton, TextField } from '@/ui';
 
 import { AuthLink, AuthNotice, AuthScreen } from './AuthScreen';
 import { authErrorMessage } from './authErrors';
-
-const DEMO_ACCOUNTS = ['pro@flex.by', 'basic@flex.by'];
-const DEMO_PASSWORD = 'FlexDemo2026!';
+import { setPendingCredentials } from './pendingCredentials';
 
 /**
  * Уровень 1: телефон или email + пароль. после успеха `Stack.Protected` в
@@ -38,13 +36,20 @@ export function LoginForm() {
     login.mutate(
       { identifier, password },
       {
+        onSuccess: () => {
+          if (Platform.OS === 'web') {
+            router.replace('/home');
+          }
+        },
         onError: (failure) => {
           if (isApiError(failure, 'CONTACT_NOT_VERIFIED')) {
             const channels = failure.details?.channels;
+            const verificationId = String(failure.details?.verificationId ?? '');
+            setPendingCredentials(verificationId, { identifier, password });
             router.push({
               pathname: '/verify',
               params: {
-                verificationId: String(failure.details?.verificationId ?? ''),
+                verificationId,
                 channels: Array.isArray(channels) ? channels.join(',') : 'phone,email',
                 emailLink: failure.details?.emailLink === true ? '1' : '0',
               },
@@ -115,31 +120,6 @@ export function LoginForm() {
         size={theme.sizes.touchTarget + theme.spacing.xs}
         style={{ alignSelf: 'stretch' }}
       />
-
-      {__DEV__ && USE_MOCK_API ? (
-        <View style={{ gap: theme.spacing.sm }}>
-          <Text variant="label" color="textMuted" uppercase>
-            {t('auth.login.demoTitle')}
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-            {DEMO_ACCOUNTS.map((account) => (
-              <Chip
-                key={account}
-                label={account}
-                selected={identifier === account}
-                onPress={() => {
-                  setIdentifier(account);
-                  setPassword(DEMO_PASSWORD);
-                  setError(null);
-                }}
-              />
-            ))}
-          </View>
-          <Text variant="caption" color="textMuted">
-            {t('auth.login.demoHint', { password: DEMO_PASSWORD })}
-          </Text>
-        </View>
-      ) : null}
     </AuthScreen>
   );
 }

@@ -12,7 +12,40 @@
   "tabs": {
     "home": "Галоўная",
     "crypto": "Крыпта",
-    "cards": "Карткі"
+    "cards": "Карткі",
+    "messages": "Чаты",
+    "settings": "Налады"
+  },
+  "webBanking": {
+    "searchPlaceholder": "Пошук па банку...",
+    "newTransfer": "Новы перавод",
+    "backToSite": "На сайт Flex",
+    "back": "Назад",
+    "allChats": "Усе чаты",
+    "newChat": "Новы чат",
+    "settingsTitle": "Налады",
+    "settingsSubtitle": "Кіраванне акаўнтам, бяспекай і інтэрфейсам",
+    "accountSection": "Акаўнт і даныя",
+    "preferencesSection": "Інтэрфейс і прыватнасць",
+    "securitySection": "Бяспека і карткі",
+    "sessionSection": "Сесія",
+    "jwsProtection": "Двухузроўневая абарона JWS",
+    "jwsProtectionHint": "Токены банка і крыпта падзелены",
+    "cardActive": "Актыўная · Адкрыць рэквізіты →",
+    "cardActiveShort": "Актыўная",
+    "cardFrozen": "Замарожана",
+    "mobileGate": {
+      "badge": "Дадатак Flex · PWA",
+      "titleLead": "На смартфоне Flex працуе ",
+      "titleAccent": "як дадатак",
+      "desc": "У мабільным браўзеры даступны толькі сайт банка. Для ўваходу ў кабінет, біяметрыі і апавяшчэнняў усталюйце дадатак Flex або дадайце вэб-дадатак на экран «Дадому». Інтэрнэт-банк даступны ў браўзеры на камп’ютары.",
+      "pwaTitle": "Хуткае ўсталяванне вэб-дадатку (PWA)",
+      "iosStep": "У Safari націсніце «Падзяліцца» (↑) → «На экран „Дадому“»",
+      "androidStep": "У меню Chrome (⋮) абярыце «Усталяваць дадатак»",
+      "genericStep": "Адкрыйце меню браўзера і дадайце flexbank.online на экран «Дадому»",
+      "ctaInstall": "Усталяваць дадатак →",
+      "ctaHome": "На галоўную сайта"
+    }
   },
   "nav": {
     "title": "Раздзелы",

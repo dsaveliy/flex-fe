@@ -1,4 +1,4 @@
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { type TypographyToken, useTheme } from '@/theme';
 
@@ -56,6 +56,48 @@ export function GlassButton({
       ? theme.colors.accent
       : theme.colors.textPrimary;
 
+  const content = (
+    <Glass
+      variant="regular"
+      interactive
+      tint={accent ? theme.colors.accent : selected ? theme.colors.accentMuted : undefined}
+      radius={theme.radii.pill}
+      style={
+        shape === 'circle'
+          ? { width: diameter, height: diameter }
+          : { minHeight: size ?? theme.sizes.touchTarget }
+      }
+    >
+      <View
+        style={[
+          styles.content,
+          shape === 'circle'
+            ? styles.circleContent
+            : { paddingHorizontal: theme.spacing.xl, gap: theme.spacing.sm },
+        ]}
+      >
+        {icon ? <Icon name={icon} size={shape === 'circle' ? 22 : 18} color={iconColor} /> : null}
+        {label && shape === 'pill' ? (
+          <Text
+            variant={labelVariant}
+            color={accent ? 'textInverse' : selected ? 'accent' : 'textPrimary'}
+          >
+            {label}
+          </Text>
+        ) : null}
+      </View>
+    </Glass>
+  );
+
+  // Внутри ActionMenu на web обёртка уже является <button>; без onPress не рендерим вложенный <button>
+  if (Platform.OS === 'web' && !onPress) {
+    return (
+      <View testID={testID} style={style}>
+        {content}
+      </View>
+    );
+  }
+
   return (
     <Touchable
       accessibilityRole="button"
@@ -65,36 +107,7 @@ export function GlassButton({
       testID={testID}
       style={style}
     >
-      <Glass
-        variant="regular"
-        interactive
-        tint={accent ? theme.colors.accent : selected ? theme.colors.accentMuted : undefined}
-        radius={theme.radii.pill}
-        style={
-          shape === 'circle'
-            ? { width: diameter, height: diameter }
-            : { minHeight: size ?? theme.sizes.touchTarget }
-        }
-      >
-        <View
-          style={[
-            styles.content,
-            shape === 'circle'
-              ? styles.circleContent
-              : { paddingHorizontal: theme.spacing.xl, gap: theme.spacing.sm },
-          ]}
-        >
-          {icon ? <Icon name={icon} size={shape === 'circle' ? 22 : 18} color={iconColor} /> : null}
-          {label && shape === 'pill' ? (
-            <Text
-              variant={labelVariant}
-              color={accent ? 'textInverse' : selected ? 'accent' : 'textPrimary'}
-            >
-              {label}
-            </Text>
-          ) : null}
-        </View>
-      </Glass>
+      {content}
     </Touchable>
   );
 }

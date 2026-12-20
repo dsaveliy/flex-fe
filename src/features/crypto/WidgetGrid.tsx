@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { type SharedValue, useSharedValue } from 'react-native-reanimated';
 
 import type { CryptoWidget } from '@/api';
@@ -53,19 +53,21 @@ export function WidgetGrid({
   }, [widgets]);
 
   const gap = theme.spacing.lg;
-  const cell = cellSize(width, gap);
+  const columns = Platform.OS === 'web' && width >= 760 ? 4 : 2;
+  const cell = cellSize(width, gap, columns);
+  const cellHeight = Platform.OS === 'web' ? Math.max(176, Math.min(cell, 206)) : cell;
 
-  const packed = useMemo(() => packGrid(items), [items]);
+  const packed = useMemo(() => packGrid(items, columns), [items, columns]);
   const rects = useMemo<TileRect[]>(
     () =>
       packed.map((slot) => ({
         id: slot.id,
         x: slot.col * (cell + gap),
-        y: slot.row * (cell + gap),
+        y: slot.row * (cellHeight + gap),
         w: slot.w * cell + (slot.w - 1) * gap,
-        h: slot.h * cell + (slot.h - 1) * gap,
+        h: slot.h * cellHeight + (slot.h - 1) * gap,
       })),
-    [cell, gap, packed],
+    [cell, cellHeight, gap, packed],
   );
   const rows = gridRows(packed);
 
@@ -101,7 +103,7 @@ export function WidgetGrid({
   return (
     <View
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={{ height: rows > 0 ? rows * cell + (rows - 1) * gap : 0 }}
+      style={{ height: rows > 0 ? rows * cellHeight + (rows - 1) * gap : 0 }}
     >
       {width > 0
         ? items.map((widget, index) => {

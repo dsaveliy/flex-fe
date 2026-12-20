@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { useTutorialHint } from '@/features/tutorial/progress';
@@ -23,7 +23,7 @@ import { PortfolioSection } from '@/features/crypto/sections/PortfolioSection';
 import { RatesSection } from '@/features/crypto/sections/RatesSection';
 import { TradeSection } from '@/features/crypto/sections/TradeSection';
 import { useTheme } from '@/theme';
-import { Screen, ScreenHeader } from '@/ui';
+import { Screen, ScreenHeader, useWebViewport } from '@/ui';
 
 /**
  * экран Crypto. под поиском — строка разделов: «Мой стол» пользователь
@@ -36,6 +36,8 @@ import { Screen, ScreenHeader } from '@/ui';
 export default function CryptoScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { isDesktop } = useWebViewport();
+  const isWebDesktop = Platform.OS === 'web' && isDesktop;
   const queryClient = useQueryClient();
   const [section, setSection] = useState<CryptoSection>('desktop');
   // переход с другого экрана сразу в раздел, например «Купить крипто» на Home → Trade
@@ -84,7 +86,19 @@ export default function CryptoScreen() {
       refreshing={refreshing}
       scrollLock={scrollLock}
     >
-      <View style={{ paddingHorizontal: theme.spacing.xl }}>
+      <View
+        style={
+          isWebDesktop
+            ? {
+                width: '100%',
+                maxWidth: 1140,
+                alignSelf: 'center',
+                paddingHorizontal: 32,
+                paddingTop: 12,
+              }
+            : { paddingHorizontal: theme.spacing.xl }
+        }
+      >
         <ScreenHeader
           size="large"
           title={t('crypto.title')}

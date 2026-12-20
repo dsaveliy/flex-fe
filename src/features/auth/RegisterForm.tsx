@@ -16,6 +16,7 @@ import { GlassButton, Text, TextField } from '@/ui';
 
 import { AuthLink, AuthScreen } from './AuthScreen';
 import { authErrorMessage } from './authErrors';
+import { setPendingCredentials } from './pendingCredentials';
 
 /** ошибки сервера, которые относятся к конкретному полю */
 const FIELD_BY_CODE: Record<string, RegisterField> = {
@@ -63,11 +64,16 @@ export function RegisterForm() {
     register.mutate(
       { phone: values.phone, email: values.email, password: values.password },
       {
-        onSuccess: ({ verificationId, channels, emailLink }) =>
+        onSuccess: ({ verificationId, channels, emailLink }) => {
+          setPendingCredentials(verificationId, {
+            identifier: values.email.trim(),
+            password: values.password,
+          });
           router.push({
             pathname: '/verify',
             params: { verificationId, channels: channels.join(','), emailLink: emailLink ? '1' : '0' },
-          }),
+          });
+        },
         onError: (failure) => {
           const field = isApiError(failure) ? FIELD_BY_CODE[failure.code] : undefined;
           if (field && isApiError(failure)) setErrors({ [field]: `auth.errors.${failure.code}` });

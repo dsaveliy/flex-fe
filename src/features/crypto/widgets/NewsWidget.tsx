@@ -26,7 +26,26 @@ export function NewsWidget({ size, width, height }: WidgetRenderProps) {
       onRetry={() => news.refetch()}
     >
       {size === 'medium' ? (
-        items[0] ? (
+        height >= 170 && items.length >= 2 ? (
+          <View style={[styles.fill, { justifyContent: 'space-between', gap: theme.spacing.sm }]}>
+            {items.slice(0, 2).map((item, index) => (
+              <View
+                key={item.id}
+                style={
+                  index > 0
+                    ? {
+                        borderTopWidth: StyleSheet.hairlineWidth,
+                        borderTopColor: theme.colors.divider,
+                        paddingTop: theme.spacing.sm,
+                      }
+                    : undefined
+                }
+              >
+                <Headline item={item} lines={2} />
+              </View>
+            ))}
+          </View>
+        ) : items[0] ? (
           <Headline item={items[0]} lines={3} />
         ) : null
       ) : (

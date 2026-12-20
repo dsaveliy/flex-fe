@@ -100,22 +100,22 @@ export type Typography = Record<TypographyToken, TextStyle>;
 
 const typography: Typography = {
   /** декоративный фоновый знак (Σ за балансом) */
-  decor: { fontFamily: fonts.bold, fontSize: 240, lineHeight: 260 },
-  hero: { fontFamily: fonts.bold, fontSize: 52, lineHeight: 60, letterSpacing: -1.5 },
-  heroCents: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34 },
-  display: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 46 },
-  balanceCents: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 28 },
-  balanceCurrency: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18 },
+  decor: { fontFamily: fonts.bold, fontSize: 240, lineHeight: 260, letterSpacing: -10 },
+  hero: { fontFamily: fonts.bold, fontSize: 52, lineHeight: 60, letterSpacing: -2.4 },
+  heroCents: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -1.1 },
+  display: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 46, letterSpacing: -1.8 },
+  balanceCents: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 28, letterSpacing: -0.9 },
+  balanceCurrency: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18, letterSpacing: -0.2 },
   /** крупный заголовок iOS (имя в приветствии на Home) */
-  largeTitle: { fontFamily: fonts.bold, fontSize: 34, lineHeight: 40, letterSpacing: -0.6 },
-  greeting: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 22 },
-  title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32 },
+  largeTitle: { fontFamily: fonts.bold, fontSize: 34, lineHeight: 40, letterSpacing: -1.5 },
+  greeting: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 22, letterSpacing: -0.3 },
+  title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 32, letterSpacing: -1.1 },
   /** заголовок строки и крупная подпись кнопки, как headline в iOS */
-  headline: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22 },
-  sectionTitle: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 },
+  headline: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22, letterSpacing: -0.5 },
+  sectionTitle: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, letterSpacing: -0.55 },
   /** подпись крупной капсулы («Готово» в шапке) */
-  button: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 18 },
-  bodyStrong: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
+  button: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 18, letterSpacing: -0.25 },
+  bodyStrong: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, letterSpacing: -0.15 },
   /** текст сообщения в чате — крупнее основного, чтобы переписку было легко читать */
   message: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 },
   body: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },

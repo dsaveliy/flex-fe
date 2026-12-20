@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useMarkets, useMovers } from '@/api';
 import { useTheme } from '@/theme';
@@ -12,6 +12,7 @@ import {
   SegmentedControl,
   Sparkline,
   Text,
+  useWebViewport,
 } from '@/ui';
 import { formatPercentAbs } from '@/utils/format';
 import { formatPrice } from '@/utils/money';
@@ -24,6 +25,8 @@ type RatesFilter = 'all' | 'gainers' | 'losers';
 export function RatesSection() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { isDesktop } = useWebViewport();
+  const isWebDesktop = Platform.OS === 'web' && isDesktop;
   const [filter, setFilter] = useState<RatesFilter>('all');
   const markets = useMarkets('crypto');
   const movers = useMovers(filter === 'losers' ? 'losers' : 'gainers');
@@ -52,7 +55,12 @@ export function RatesSection() {
                 right={
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
                     {asset.trend.series ? (
-                      <Sparkline data={asset.trend.series} width={56} height={24} strokeWidth={1.6} />
+                      <Sparkline
+                        data={asset.trend.series}
+                        width={isWebDesktop ? 112 : 56}
+                        height={24}
+                        strokeWidth={1.6}
+                      />
                     ) : null}
                     <View style={{ alignItems: 'flex-end', minWidth: 84 }}>
                       <Text variant="bodyStrong">

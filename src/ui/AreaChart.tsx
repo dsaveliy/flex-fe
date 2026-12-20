@@ -1,4 +1,5 @@
 import { useId, useMemo } from 'react';
+import { Platform } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
@@ -35,7 +36,11 @@ export function AreaChart({
   const color = resolvedTone === 'positive' ? theme.colors.positive : theme.colors.negative;
 
   return (
-    <Svg width={width} height={height} accessibilityElementsHidden>
+    <Svg
+      width={width}
+      height={height}
+      {...(Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true })}
+    >
       <Defs>
         <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={color} stopOpacity={0.28} />

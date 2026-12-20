@@ -16,27 +16,34 @@ import { useCryptoSession, useSession } from '@/auth';
 import { clearBiometricCredential } from '@/auth/biometrics';
 import { refreshSession, signOutLocal } from '@/auth/sessionActions';
 import { useTheme } from '@/theme';
-import { Chip, GlassCard, Text } from '@/ui';
+import { Chip, GlassCard, Icon, ListRow, Text } from '@/ui';
 
 import { formatWait } from './authErrors';
 import { useNow } from './useCountdown';
+
+export type AuthDebugCardProps = {
+  /** По умолчанию свёрнут в одну строку; раскрывается по клику (веб-настройки) */
+  collapsible?: boolean;
+};
 
 /**
  * только `__DEV__` + mock: состояние токенов и кнопки, которые «на сервере»
  * воспроизводят сценарии приёмки — истечение access, кражу refresh, отзыв сессии
  */
-export function AuthDebugCard() {
+export function AuthDebugCard({ collapsible = false }: AuthDebugCardProps = {}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const queryClient = useQueryClient();
   const session = useSession();
   const crypto = useCryptoSession();
-  const now = useNow(1000);
+  const [expanded, setExpanded] = useState(!collapsible);
+  const now = useNow(expanded ? 1000 : 10000);
   const [events, setEvents] = useState<AuthEvent[]>([]);
 
   useEffect(() => {
+    if (!expanded) return;
     void recentAuthEvents().then(setEvents);
-  }, [now]);
+  }, [expanded, now]);
 
   const accessLeft = session.claims ? (session.claims.exp * 1000 - now) / 1000 : 0;
   const cryptoLeft =
@@ -94,11 +101,8 @@ export function AuthDebugCard() {
     </View>
   );
 
-  return (
-    <GlassCard
-      title={t('auth.debug.title')}
-      contentStyle={{ padding: theme.spacing.lg, gap: theme.spacing.sm }}
-    >
+  const body = (
+    <>
       {row(t('auth.debug.role'), session.claims?.role ?? '—')}
       {row(t('auth.debug.session'), session.claims?.sid.slice(0, 8) ?? '—')}
       {row(t('auth.debug.access'), formatWait(accessLeft))}
@@ -137,6 +141,45 @@ export function AuthDebugCard() {
           </Text>
         ))
       )}
+    </>
+  );
+
+  if (collapsible) {
+    return (
+      <GlassCard
+        contentStyle={{
+          paddingHorizontal: theme.spacing.lg,
+          paddingVertical: theme.spacing.xs,
+        }}
+      >
+        <ListRow
+          title={t('auth.debug.title')}
+          left={<Icon name="sliders" color={theme.colors.accent} />}
+          right={
+            <Icon
+              name={expanded ? 'chevronUp' : 'chevronDown'}
+              size={16}
+              color={theme.colors.textMuted}
+            />
+          }
+          onPress={() => setExpanded((value) => !value)}
+          showDivider={expanded}
+        />
+        {expanded ? (
+          <View style={{ paddingVertical: theme.spacing.md, gap: theme.spacing.sm }}>
+            {body}
+          </View>
+        ) : null}
+      </GlassCard>
+    );
+  }
+
+  return (
+    <GlassCard
+      title={t('auth.debug.title')}
+      contentStyle={{ padding: theme.spacing.lg, gap: theme.spacing.sm }}
+    >
+      {body}
     </GlassCard>
   );
 }

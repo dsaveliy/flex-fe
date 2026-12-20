@@ -1,11 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import type { BankCard } from '@/api';
 import { palette, useTheme } from '@/theme';
-import { FlexLogo, Icon, PrivateAmount, Text } from '@/ui';
+import { FlexCardBrand, Icon, PrivateAmount, Text } from '@/ui';
 import { formatMoney } from '@/utils/money';
 
 import { CardBrandMark } from './CardBrandMark';
@@ -69,8 +69,39 @@ export function BankCardView({ card, width, light, active }: BankCardViewProps) 
     setFrostMounted(false);
   }, []);
 
+  const [hoverTilt, setHoverTilt] = useState({ rx: 0, ry: 0 });
+
+  const webMouseProps =
+    Platform.OS === 'web'
+      ? ({
+          onMouseMove: (event: {
+            currentTarget: { getBoundingClientRect?: () => DOMRect };
+            clientX?: number;
+            clientY?: number;
+          }) => {
+            const rect = event.currentTarget?.getBoundingClientRect?.();
+            if (!rect || event.clientX == null || event.clientY == null) return;
+            const x = (event.clientX - rect.left) / rect.width;
+            const y = (event.clientY - rect.top) / rect.height;
+            setHoverTilt({ rx: (0.5 - y) * 14, ry: (x - 0.5) * 16 });
+          },
+          onMouseLeave: () => setHoverTilt({ rx: 0, ry: 0 }),
+        } as object)
+      : {};
+
+  const webCardStyle: ViewStyle | undefined =
+    Platform.OS === 'web'
+      ? ({
+          transform: `perspective(1000px) rotateX(${hoverTilt.rx}deg) rotateY(${hoverTilt.ry}deg)`,
+          transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+        } as ViewStyle)
+      : undefined;
+
   return (
-    <View style={[{ width, height, borderRadius: radius }, theme.shadows.card]}>
+    <View
+      {...webMouseProps}
+      style={[{ width, height, borderRadius: radius }, theme.shadows.card, webCardStyle]}
+    >
       <View style={[styles.clip, { borderRadius: radius }]}>
         <LinearGradient
           colors={skin.colors}
@@ -91,12 +122,7 @@ export function BankCardView({ card, width, light, active }: BankCardViewProps) 
 
         <View style={[styles.content, { padding: theme.spacing.xl * unit }]}>
           <View style={styles.row}>
-            <View style={[styles.row, { gap: theme.spacing.sm * unit }]}>
-              <FlexLogo size={24 * unit} />
-              <Text variant="sectionTitle" style={ink}>
-                {card.productName}
-              </Text>
-            </View>
+            <FlexCardBrand productName={card.productName} size={24 * unit} color={skin.ink} />
             <CardBrandMark brand={card.brand} ink={skin.ink} unit={unit} />
           </View>
 

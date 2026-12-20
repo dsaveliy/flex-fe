@@ -70,8 +70,7 @@ export function GreetingIcon({ slot, size = 30 }: GreetingIconProps) {
               stroke={palette.sun}
               strokeWidth={2}
               strokeLinecap="round"
-              rotation={angle}
-              origin="12, 12"
+              transform={`rotate(${angle} 12 12)`}
             />
           ))}
         </Svg>
@@ -115,8 +114,7 @@ export function GreetingIcon({ slot, size = 30 }: GreetingIconProps) {
               stroke={color}
               strokeWidth={2}
               strokeLinecap="round"
-              rotation={angle}
-              origin="12, 16.5"
+              transform={`rotate(${angle} 12 16.5)`}
             />
           ))}
         </Svg>

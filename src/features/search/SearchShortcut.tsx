@@ -1,12 +1,22 @@
 import { router } from 'expo-router';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSearchTutorialHighlight } from '@/features/tutorial/TutorialHint';
 import { useTheme } from '@/theme';
 import { GlassButton, useTabBarShown } from '@/ui';
 import { useSearchShortcut } from './preference';
+
+const HIDDEN_ROUTES = new Set([
+  'search',
+  'tutorial',
+  'index',
+  'tariffs',
+  'tech',
+  'download',
+  '(auth)',
+]);
 
 // Native tab bars disappear when a screen is pushed above the tabs.
 export function SearchShortcut({ routeName, children }: { routeName: string; children: ReactNode }) {
@@ -16,7 +26,9 @@ export function SearchShortcut({ routeName, children }: { routeName: string; chi
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const highlight = useSearchTutorialHighlight(enabled && routeName === '(tabs)' && !tabBar);
-  const showButton = enabled && routeName !== 'search' && routeName !== 'tutorial' && (routeName !== '(tabs)' || !tabBar);
+  const hideOnWeb = Platform.OS === 'web';
+  const showButton =
+    enabled && !hideOnWeb && !HIDDEN_ROUTES.has(routeName) && (routeName !== '(tabs)' || !tabBar);
   return <View style={{ flex: 1 }}>
     <View style={{ flex: 1 }}>{children}</View>
     {showButton && <View style={{ alignItems: 'flex-end', paddingHorizontal: theme.spacing.lg,

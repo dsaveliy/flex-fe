@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setSearchShortcut, useSearchShortcut } from '@/features/search/preference';
 import { LanguagePicker } from '@/i18n/LanguagePicker';
 import { ThemeProvider, useTheme } from '@/theme';
-import { FlexLogo, GlassButton, ScreenBackdrop, Text, Touchable, useAccessibilityFlags } from '@/ui';
+import { FlexWordmark, GlassButton, ScreenBackdrop, Text, Touchable, useAccessibilityFlags } from '@/ui';
 
 import { updateTutorial, useTutorialProgress } from './progress';
 import { CardsScene, SearchScene, WidgetsScene } from './TutorialScenes';
@@ -47,7 +47,7 @@ function TourContent({ userId, step, onAdvance }: { userId: string; step: number
       seen: true,
       ...(last && !skipped && enabled && progress?.search === undefined ? { search: false } : {}),
     });
-    router.dismissTo('/');
+    router.replace('/home');
   };
 
   return <View style={{ flex: 1, backgroundColor: theme.colors.backgroundTop }}>
@@ -74,10 +74,7 @@ function TourContent({ userId, step, onAdvance }: { userId: string; step: number
         }} />)}
       </View>
       <View style={styles.header}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <FlexLogo size={23} />
-          <Text variant="headline">Flex</Text>
-        </View>
+        <FlexWordmark size={24} color={theme.colors.textPrimary} />
         <Touchable accessibilityRole="button" onPress={() => void finish(true)} style={styles.skip}>
           <Text variant="bodyStrong" color="textMuted">{t('tutorial.skip')}</Text>
         </Touchable>

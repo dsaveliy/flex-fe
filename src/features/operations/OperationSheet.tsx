@@ -2,11 +2,11 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
-import { GlassButton, Icon, Screen, Text, Touchable, useBrowserBarInset } from '@/ui';
+import { GlassButton, Icon, Screen, Text, Touchable, useBrowserBarInset, useWebViewport } from '@/ui';
 
 export type OperationSuccess = {
   title: string;
@@ -46,6 +46,8 @@ export function OperationSheet({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const browserBar = useBrowserBarInset();
+  const { isDesktop } = useWebViewport();
+  const isWebDesktop = Platform.OS === 'web' && isDesktop;
 
   useEffect(() => {
     if (success) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -152,10 +154,47 @@ export function OperationSheet({
     </ScrollView>
   );
 
-  // в браузере шторка открывается отдельной страницей: фон и отступы под чёлку — как у экранов
+  // в браузере шторка открывается отдельной страницей: на ПК — центрированная объёмная карточка
   return Platform.OS === 'web' ? (
     <Screen scrollable={false} contentBottomInset={insets.bottom + browserBar}>
-      {sheet}
+      {isWebDesktop ? (
+        <View
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            paddingVertical: 28,
+          }}
+        >
+          <View
+            style={
+              {
+                width: '100%',
+                maxWidth: 540,
+                maxHeight: '100%',
+                borderRadius: 28,
+                overflow: 'hidden',
+                backgroundColor: theme.isDark ? '#10211C' : '#FFFFFF',
+                backgroundImage: theme.isDark
+                  ? 'linear-gradient(165deg, #162E26 0%, #0C1A16 100%)'
+                  : 'linear-gradient(165deg, #FFFFFF 0%, #F1F8F5 100%)',
+                borderWidth: 1,
+                borderColor: theme.isDark
+                  ? 'rgba(70, 207, 160, 0.30)'
+                  : 'rgba(36, 140, 102, 0.16)',
+                boxShadow: theme.isDark
+                  ? '0 28px 60px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12)'
+                  : '0 24px 50px -16px rgba(13, 38, 31, 0.18), inset 0 1px 0 #FFFFFF',
+              } as ViewStyle
+            }
+          >
+            {sheet}
+          </View>
+        </View>
+      ) : (
+        sheet
+      )}
     </Screen>
   ) : (
     sheet

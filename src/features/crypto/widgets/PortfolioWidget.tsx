@@ -29,19 +29,28 @@ export function PortfolioWidget({ size, width, height }: WidgetRenderProps) {
     >
       {data ? (
         size === 'medium' ? (
-          <View style={[styles.row, styles.fill, { gap: theme.spacing.md }]}>
-            <View style={[styles.fill, styles.bottom]}>
+          <View style={[styles.row, styles.fill, { gap: theme.spacing.md, alignItems: 'center' }]}>
+            <View style={{ flex: 1, minWidth: 0, justifyContent: 'center', gap: 4 }}>
               <PrivateAmount maskVariant="title">
-                <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
+                <Text
+                  variant="title"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={width < 390 ? { fontSize: 21, lineHeight: 26 } : undefined}
+                >
                   {formatMoney(data.value)}
                 </Text>
               </PrivateAmount>
               <DeltaBadge value={data.dayChangePercent} caption={t('crypto.today')} variant="caption" />
             </View>
-            <AreaChart data={data.series} width={inner * 0.45} height={64} />
+            <AreaChart
+              data={data.series}
+              width={width < 390 ? Math.max(96, inner * 0.36) : Math.max(110, inner * 0.48)}
+              height={Math.max(68, Math.min(112, height - 74))}
+            />
           </View>
         ) : (
-          <View style={[styles.fill, { gap: theme.spacing.md }]}>
+          <View style={[styles.fill, { justifyContent: 'space-between', gap: theme.spacing.md }]}>
             <View>
               <PrivateAmount maskVariant="title">
                 <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
@@ -50,7 +59,11 @@ export function PortfolioWidget({ size, width, height }: WidgetRenderProps) {
               </PrivateAmount>
               <DeltaBadge value={data.dayChangePercent} caption={t('crypto.today')} variant="caption" />
             </View>
-            <AreaChart data={data.series} width={inner} height={90} />
+            <AreaChart
+              data={data.series}
+              width={inner}
+              height={Math.max(90, Math.min(160, height - 185))}
+            />
             <AllocationBar holdings={data.holdings} compact />
           </View>
         )

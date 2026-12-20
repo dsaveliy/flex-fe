@@ -1,11 +1,22 @@
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { refreshChatRooms, useChatConnection, useChatMe, useChatRooms } from '@/api';
 import { useTheme } from '@/theme';
-import { ErrorState, GlassCard, Icon, Screen, Skeleton, Text, Touchable } from '@/ui';
+import {
+  ErrorState,
+  GlassButton,
+  GlassCard,
+  Icon,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Text,
+  Touchable,
+  useWebViewport,
+} from '@/ui';
 
 import { ChatListRow } from './ChatListRow';
 import { ConnectionBanner } from './ConnectionBanner';
@@ -20,6 +31,9 @@ export function ChatListScreen() {
   const { status } = useChatConnection();
   const [refreshing, setRefreshing] = useState(false);
   const [failed, setFailed] = useState(false);
+  const { isDesktop } = useWebViewport();
+  const isWeb = Platform.OS === 'web';
+  const isWebDesktop = isWeb && isDesktop;
 
   const refresh = async () => {
     setRefreshing(true);
@@ -54,7 +68,38 @@ export function ChatListScreen() {
       />
       <ConnectionBanner />
 
-      <View style={{ paddingHorizontal: theme.spacing.xl, gap: theme.spacing.lg }}>
+      <View
+        style={
+          isWebDesktop
+            ? {
+                width: '100%',
+                maxWidth: 960,
+                alignSelf: 'center',
+                paddingHorizontal: 32,
+                paddingTop: 12,
+                gap: 20,
+              }
+            : { paddingHorizontal: theme.spacing.xl, gap: theme.spacing.lg }
+        }
+      >
+        {isWeb ? (
+          <ScreenHeader
+            size="large"
+            title={t('chat.title')}
+            actions={
+              <GlassButton
+                label={isWebDesktop ? t('webBanking.newChat') : undefined}
+                shape={isWebDesktop ? 'pill' : 'circle'}
+                icon="plus"
+                accent
+                size={isWebDesktop ? 42 : theme.sizes.avatarLarge}
+                accessibilityLabel={t('chat.newChat.open')}
+                onPress={() => router.push('/messages/new')}
+              />
+            }
+          />
+        ) : null}
+
         {rooms.length > 0 ? (
           <GlassCard contentStyle={{ paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.xs }}>
             {rooms.map((room, index) => (

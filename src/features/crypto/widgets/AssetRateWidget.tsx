@@ -40,31 +40,36 @@ export function AssetRateWidget({ widget, size, width, height }: WidgetRenderPro
           {size === 'small' ? (
             <>
               <AssetTitle asset={asset} />
-              <View style={styles.bottom}>
+              <View style={[styles.bottom, { gap: 4 }]}>
                 <Price asset={asset} />
                 {asset.trend.series ? (
-                  <Sparkline data={asset.trend.series} width={inner} height={30} strokeWidth={1.8} />
+                  <Sparkline
+                    data={asset.trend.series}
+                    width={inner}
+                    height={Math.max(30, Math.min(48, height - 122))}
+                    strokeWidth={1.8}
+                  />
                 ) : null}
               </View>
             </>
           ) : size === 'medium' ? (
             <View style={[styles.row, styles.fill, { gap: theme.spacing.md }]}>
-              <View style={styles.fill}>
+              <View style={[styles.fill, { justifyContent: 'space-between' }]}>
                 <AssetTitle asset={asset} />
-                <View style={styles.bottom}>
+                <View>
                   <Price asset={asset} />
                 </View>
               </View>
               {asset.trend.series ? (
                 <AreaChart
                   data={asset.trend.series}
-                  width={inner * 0.55}
-                  height={height - theme.spacing.lg * 2}
+                  width={inner * 0.54}
+                  height={Math.max(72, Math.min(126, height - 48))}
                 />
               ) : null}
             </View>
           ) : (
-            <LargeRate asset={asset} width={inner} />
+            <LargeRate asset={asset} width={inner} height={height} />
           )}
         </View>
       ) : null}
@@ -116,7 +121,7 @@ function seriesRange(asset: MarketAsset) {
   };
 }
 
-function LargeRate({ asset, width }: { asset: MarketAsset; width: number }) {
+function LargeRate({ asset, width, height }: { asset: MarketAsset; width: number; height: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const range = seriesRange(asset);
@@ -140,7 +145,7 @@ function LargeRate({ asset, width }: { asset: MarketAsset; width: number }) {
 
       <View style={[styles.fill, { justifyContent: 'center', marginVertical: theme.spacing.sm }]}>
         {asset.trend.series ? (
-          <AreaChart data={asset.trend.series} width={width} height={96} />
+          <AreaChart data={asset.trend.series} width={width} height={Math.max(96, Math.min(164, height - 210))} />
         ) : null}
       </View>
 
