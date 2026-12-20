@@ -5,6 +5,7 @@ import { Platform, View } from 'react-native';
 import { useBalance, useTransactions, useUser } from '@/api';
 import { BalanceChartWidget } from '@/features/home/BalanceChartWidget';
 import { GreetingIcon } from '@/features/home/GreetingIcon';
+import { HomeAiOverviewWidget } from '@/features/home/HomeAiOverviewWidget';
 import { QuickActions } from '@/features/home/QuickActions';
 import { useTheme } from '@/theme';
 import {
@@ -38,7 +39,7 @@ export default function HomeScreen() {
 
   const balance = useBalance();
   const user = useUser();
-  const transactions = useTransactions({ limit: isWebDesktop ? 9 : 3 });
+  const transactions = useTransactions({ limit: isWebDesktop ? 11 : 3 });
   const { parallaxStyle } = useTilt({ maxShift: 18, enabled: useIsFocused() });
 
   const greetingSlot = greetingSlotFor();
@@ -137,6 +138,7 @@ export default function HomeScreen() {
                   <QuickActions />
                 </View>
               </GlassCard>
+              <HomeAiOverviewWidget />
               {promoBlock}
             </View>
 
@@ -169,6 +171,8 @@ export default function HomeScreen() {
           <View style={{ marginTop: -theme.spacing.md }}>{balanceBlock}</View>
 
           <QuickActions />
+
+          <HomeAiOverviewWidget />
 
           {promoBlock}
 
