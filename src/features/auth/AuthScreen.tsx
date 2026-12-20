@@ -1,6 +1,5 @@
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { Platform, View, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 import { FlexLogo, FlexWordmark, GlassCard, Screen, Text, Touchable, useWebViewport } from '@/ui';
@@ -16,8 +15,8 @@ type AuthScreenProps = {
 /**
  * Общая раскладка экранов входа:
  * - На iOS/Android: классическая мобильная колонка;
- * - На Web: объёмный Obsidian Fluid layout со ссылкой возврата на сайт Flex
- *   и чистой двухколоночной композицией на десктопе.
+ * - На Web: сбалансированная вертикальная композиция в стиле Obsidian Fluid —
+ *   сверху фирменный блок Flex и компактный возврат на сайт, под ним карточка авторизации.
  */
 export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProps) {
   const theme = useTheme();
@@ -30,7 +29,7 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
         style={
           {
             width: '100%',
-            maxWidth: 460,
+            maxWidth: 440,
             borderRadius: 28,
             padding: isDesktop ? 32 : 24,
             gap: theme.spacing.xl,
@@ -71,68 +70,35 @@ export function AuthScreen({ title, subtitle, children, footer }: AuthScreenProp
           justifyContent: 'center',
           alignItems: 'center',
           paddingHorizontal: isDesktop ? 32 : 16,
-          paddingVertical: isDesktop ? 40 : 24,
+          paddingVertical: isDesktop ? 44 : 28,
         }}
       >
-        {isDesktop ? (
-          <View
-            style={{
-              width: '100%',
-              maxWidth: 960,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 48,
-            }}
-          >
-            {/* Чистая левая брендовая колонка без лишнего текста и виджета карты */}
-            <View style={{ flex: 1, gap: 22, paddingRight: 12 }}>
-              <Pressable
-                onPress={() => router.push('/')}
-                {...({ dataSet: { flex: 'vol-btn' } } as object)}
-                style={{
-                  alignSelf: 'flex-start',
-                  paddingHorizontal: 14,
-                  paddingVertical: 8,
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(63, 212, 159, 0.10)',
-                  borderWidth: 1,
-                  borderColor: 'rgba(63, 212, 159, 0.26)',
-                }}
-              >
-                <Text variant="caption" style={{ color: '#7EE7C2', fontFamily: 'Inter_600SemiBold' }}>
-                  ← Вернуться на сайт flexbank.online
-                </Text>
-              </Pressable>
-
-              <FlexWordmark size={42} color={theme.colors.textPrimary} />
-
-              <Text variant="largeTitle" style={{ lineHeight: 42 }}>
-                Единый кабинет для счетов, карт, крипто и чата
-              </Text>
-            </View>
-
-            <View style={{ flex: 1, alignItems: 'flex-end' }}>{formCard}</View>
-          </View>
-        ) : (
-          <View style={{ width: '100%', maxWidth: 460, gap: 20 }}>
-            <View
+        <View
+          style={{
+            width: '100%',
+            maxWidth: 440,
+            alignItems: 'center',
+            gap: 24,
+          }}
+        >
+          {/* Компактный центрированный верхний бренд-блок над формой входа */}
+          <View style={{ width: '100%', alignItems: 'center', gap: 10 }}>
+            <FlexWordmark size={isDesktop ? 40 : 34} color={theme.colors.textPrimary} />
+            <Text
+              variant="body"
+              color="textMuted"
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
+                textAlign: 'center',
+                maxWidth: 340,
+                lineHeight: 22,
               }}
             >
-              <FlexWordmark size={28} color={theme.colors.textPrimary} />
-              <Pressable onPress={() => router.push('/')}>
-                <Text variant="bodyStrong" color="accent">
-                  ← На сайт Flex
-                </Text>
-              </Pressable>
-            </View>
-            {formCard}
+              Единый кабинет для счетов, карт, крипто и чата
+            </Text>
           </View>
-        )}
+
+          {formCard}
+        </View>
       </Screen>
     );
   }

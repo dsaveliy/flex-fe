@@ -3,15 +3,17 @@ import { Platform } from 'react-native';
 
 import { useSession } from '@/auth';
 import { HomeSiteScreen } from '@/features/site/HomeSiteScreen';
+import { isBankSubdomain } from '@/features/site/webOrigin';
 
 /**
- * На вебе `/` открывает публичный motion-сайт Flex Bank.
- * На iOS и Android `/` сразу перенаправляет в приложение (`/home` или `/login`).
+ * На основном веб-домене (`flexbank.online`) `/` открывает публичный motion-сайт Flex.
+ * На выделенном поддомене интернет-банкинга (`app.flexbank.online`) и на iOS/Android
+ * `/` сразу перенаправляет в кабинет (`/home`) или на вход (`/login`).
  */
 export default function IndexRoute() {
   const { status } = useSession();
 
-  if (Platform.OS !== 'web') {
+  if (Platform.OS !== 'web' || isBankSubdomain()) {
     return <Redirect href={status === 'signedIn' ? '/home' : '/login'} />;
   }
 

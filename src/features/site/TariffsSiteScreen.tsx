@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Text, View, type ViewStyle } from 'react-native';
 
 import { useSession } from '@/auth';
@@ -9,6 +8,7 @@ import { HERO_CARD_VARIANTS } from './InteractiveCard3D';
 import { MagneticButton } from './MagneticButton';
 import { useSiteCopy } from './siteI18n';
 import { SiteCard, SiteShell } from './SiteShell';
+import { getBankEntryUrl } from './webOrigin';
 
 export function TariffsSiteScreen() {
   const { status } = useSession();
@@ -17,7 +17,7 @@ export function TariffsSiteScreen() {
   const { copy } = useSiteCopy();
   const tr = copy.tariffs;
 
-  const openCabinet = () => router.push(signedIn ? '/home' : '/login');
+  const bankEntryUrl = getBankEntryUrl(signedIn);
 
   return (
     <SiteShell>
@@ -34,7 +34,7 @@ export function TariffsSiteScreen() {
       >
         {/* Header + 3 Tariff Cards */}
         <View style={{ gap: 24 }}>
-          <View style={{ gap: 10, maxWidth: 680 }}>
+          <View style={{ gap: 10, maxWidth: 680, width: '100%' }}>
             <Text
               style={{
                 color: '#3FD49F',
@@ -198,6 +198,7 @@ export function TariffsSiteScreen() {
                           <Text
                             style={{
                               flex: 1,
+                              minWidth: 0,
                               color: '#CFE3DC',
                               fontSize: 13,
                               lineHeight: 19,
@@ -213,7 +214,8 @@ export function TariffsSiteScreen() {
 
                   <MagneticButton
                     label={`${tr.openPrefix} ${tariff.name} →`}
-                    onPress={openCabinet}
+                    href={isDesktop ? bankEntryUrl : '/download'}
+                    newTab={isDesktop}
                     variant={tariff.accent ? 'accent' : 'secondary'}
                     size="md"
                   />

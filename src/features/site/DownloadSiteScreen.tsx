@@ -1,5 +1,4 @@
-import { router } from 'expo-router';
-import { Linking, Text, View, type ViewStyle } from 'react-native';
+import { Text, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useSession } from '@/auth';
@@ -9,6 +8,7 @@ import { FlexCardBrand, FlexWordmark, useWebViewport } from '@/ui';
 import { MagneticButton } from './MagneticButton';
 import { type SiteCopy, useSiteCopy } from './siteI18n';
 import { SiteShell } from './SiteShell';
+import { getBankEntryUrl } from './webOrigin';
 
 type MockupCopy = SiteCopy['download']['mockups'];
 
@@ -875,7 +875,7 @@ function InstallNotes({ items }: { items: Array<{ label: string; detail: string 
             ) : null}
           </View>
 
-          <View style={{ flex: 1, gap: 3, paddingTop: 1 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 3, paddingTop: 1 }}>
             <Text style={{ color: '#EEF8F4', fontSize: 14.5, fontFamily: 'Inter_600SemiBold' }}>
               {item.label}
             </Text>
@@ -903,8 +903,8 @@ export function DownloadSiteScreen() {
   const { copy } = useSiteCopy();
   const d = copy.download;
 
-  const openCabinet = () => router.push(signedIn ? '/home' : '/login');
-  const openGithub = () => void Linking.openURL('https://github.com/dsaveliy/flex-fe');
+  const bankEntryUrl = getBankEntryUrl(signedIn);
+  const githubUrl = 'https://github.com/dsaveliy/flex-fe';
 
   return (
     <SiteShell>
@@ -919,7 +919,7 @@ export function DownloadSiteScreen() {
           gap: isMobile ? 56 : 88,
         }}
       >
-        <View style={{ alignItems: 'center', gap: 14, maxWidth: 680, alignSelf: 'center' }}>
+        <View style={{ alignItems: 'center', gap: 14, maxWidth: 680, width: '100%', alignSelf: 'center' }}>
           <View
             style={{
               paddingHorizontal: 14,
@@ -1011,7 +1011,7 @@ export function DownloadSiteScreen() {
             <InstallNotes items={d.iosSteps} />
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
-              <MagneticButton label={d.iosCta} onPress={openGithub} variant="accent" size="md" />
+              <MagneticButton label={d.iosCta} href={githubUrl} newTab variant="accent" size="md" />
             </View>
           </View>
         </View>
@@ -1064,7 +1064,7 @@ export function DownloadSiteScreen() {
             <InstallNotes items={d.androidSteps} />
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
-              <MagneticButton label={d.androidCta} onPress={openGithub} variant="secondary" size="md" />
+              <MagneticButton label={d.androidCta} href={githubUrl} newTab variant="secondary" size="md" />
             </View>
           </View>
 
@@ -1079,14 +1079,22 @@ export function DownloadSiteScreen() {
         <View style={{ gap: 28 }}>
           <View
             style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'flex-end',
+              flexDirection: isMobile ? 'column' : 'row',
+              flexWrap: isMobile ? 'nowrap' : 'wrap',
+              alignItems: isMobile ? 'flex-start' : 'flex-end',
               justifyContent: 'space-between',
               gap: 16,
             }}
           >
-            <View style={{ gap: 8, maxWidth: 620 }}>
+            <View
+              style={{
+                gap: 8,
+                maxWidth: isMobile ? '100%' : 620,
+                width: isMobile ? '100%' : undefined,
+                flexShrink: 1,
+                minWidth: 0,
+              }}
+            >
               <Text
                 style={{
                   color: '#3FD49F',
@@ -1110,7 +1118,7 @@ export function DownloadSiteScreen() {
               </Text>
             </View>
 
-            <MagneticButton label={d.webCta} onPress={openCabinet} variant="accent" size="lg" />
+            <MagneticButton label={d.webCta} href={bankEntryUrl} newTab variant="accent" size="lg" />
           </View>
 
           <DesktopBrowserMockup compact={isMobile} m={d.mockups} />

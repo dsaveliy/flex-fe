@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
@@ -9,7 +8,9 @@ import { InteractiveCard3D } from './InteractiveCard3D';
 import { MagneticButton } from './MagneticButton';
 import { RATES_TICKER, type SearchDemoKey } from './siteData';
 import { useSiteCopy } from './siteI18n';
+import { SiteLink } from './SiteLink';
 import { SiteCard, SiteShell } from './SiteShell';
+import { getBankEntryUrl } from './webOrigin';
 
 export function HomeSiteScreen() {
   const { status } = useSession();
@@ -22,7 +23,7 @@ export function HomeSiteScreen() {
   const [openFaqs, setOpenFaqs] = useState<number[]>([0]);
   const [aiOpen, setAiOpen] = useState(false);
 
-  const openCabinet = () => router.push(signedIn ? '/home' : '/login');
+  const bankEntryUrl = getBankEntryUrl(signedIn);
   const searchResults = h.searchSamples[searchDemo];
 
   const toggleFaq = (idx: number) => {
@@ -83,10 +84,11 @@ export function HomeSiteScreen() {
             gap: isDesktop ? 44 : 36,
           }}
         >
-          <View style={{ flex: isDesktop ? 7 : undefined, gap: 20 }}>
+          <View style={{ flex: isDesktop ? 7 : undefined, gap: 20, minWidth: 0, width: isDesktop ? undefined : '100%' }}>
             <View
               style={{
                 alignSelf: 'flex-start',
+                maxWidth: '100%',
                 paddingHorizontal: 14,
                 paddingVertical: 6,
                 borderRadius: 999,
@@ -103,9 +105,9 @@ export function HomeSiteScreen() {
             <Text
               style={{
                 color: '#EEF8F4',
-                fontSize: isMobile ? 34 : 52,
-                lineHeight: isMobile ? 40 : 58,
-                letterSpacing: isMobile ? -1.6 : -2.4,
+                fontSize: isMobile ? 32 : 52,
+                lineHeight: isMobile ? 38 : 58,
+                letterSpacing: isMobile ? -1.4 : -2.4,
                 fontFamily: 'Inter_700Bold',
               }}
             >
@@ -118,7 +120,7 @@ export function HomeSiteScreen() {
                 color: '#9AB4AC',
                 fontSize: isMobile ? 15 : 16.5,
                 lineHeight: 25,
-                maxWidth: 580,
+                maxWidth: isMobile ? '100%' : 580,
                 fontFamily: 'Inter_400Regular',
               }}
             >
@@ -128,10 +130,10 @@ export function HomeSiteScreen() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
               {isDesktop ? (
                 <>
-                  <MagneticButton label={h.ctaBank} onPress={openCabinet} variant="accent" size="lg" />
+                  <MagneticButton label={h.ctaBank} href={bankEntryUrl} newTab variant="accent" size="lg" />
                   <MagneticButton
                     label={h.ctaDownload}
-                    onPress={() => router.push('/download')}
+                    href="/download"
                     variant="secondary"
                     size="lg"
                   />
@@ -140,13 +142,13 @@ export function HomeSiteScreen() {
                 <>
                   <MagneticButton
                     label={h.ctaDownload}
-                    onPress={() => router.push('/download')}
+                    href="/download"
                     variant="accent"
                     size="lg"
                   />
                   <MagneticButton
                     label={copy.chrome.nav.tariffs}
-                    onPress={() => router.push('/tariffs')}
+                    href="/tariffs"
                     variant="secondary"
                     size="lg"
                   />
@@ -236,14 +238,14 @@ export function HomeSiteScreen() {
         >
           <View
             style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'flex-end',
+              flexDirection: isMobile ? 'column' : 'row',
+              flexWrap: isMobile ? 'nowrap' : 'wrap',
+              alignItems: isMobile ? 'flex-start' : 'flex-end',
               justifyContent: 'space-between',
               gap: 12,
             }}
           >
-            <View>
+            <View style={{ flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
               <Text
                 style={{
                   color: '#3FD49F',
@@ -266,11 +268,11 @@ export function HomeSiteScreen() {
                 {h.ecoTitle}
               </Text>
             </View>
-            <Pressable onPress={() => router.push('/tech')}>
+            <SiteLink href="/tech">
               <Text style={{ color: '#3FD49F', fontSize: 13, fontFamily: 'Inter_600SemiBold' }}>
                 {h.ecoLink}
               </Text>
-            </Pressable>
+            </SiteLink>
           </View>
 
           {/* Row 1 */}
@@ -634,14 +636,14 @@ export function HomeSiteScreen() {
         >
           <View
             style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'flex-end',
+              flexDirection: isMobile ? 'column' : 'row',
+              flexWrap: isMobile ? 'nowrap' : 'wrap',
+              alignItems: isMobile ? 'flex-start' : 'flex-end',
               justifyContent: 'space-between',
               gap: 12,
             }}
           >
-            <View>
+            <View style={{ flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
               <Text
                 style={{
                   color: '#3FD49F',
@@ -706,7 +708,7 @@ export function HomeSiteScreen() {
                       gap: 16,
                     }}
                   >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1, minWidth: 0 }}>
                       <Text
                         style={{
                           width: 24,
@@ -720,6 +722,7 @@ export function HomeSiteScreen() {
                       <Text
                         style={{
                           flex: 1,
+                          minWidth: 0,
                           color: '#EEF8F4',
                           fontSize: 14.5,
                           lineHeight: 20,

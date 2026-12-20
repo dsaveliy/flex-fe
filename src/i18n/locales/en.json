@@ -488,7 +488,7 @@
       "title": "Sign in",
       "subtitle": "Use your phone number or email",
       "identifier": "Phone or email",
-      "identifierPlaceholder": "+375 29 000-00-00 or name@mail.by",
+      "identifierPlaceholder": "Enter your phone or email",
       "password": "Password",
       "passwordPlaceholder": "Your password",
       "submit": "Sign in",

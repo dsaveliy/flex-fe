@@ -429,26 +429,6 @@ export function WebBankingSidebar() {
             <Icon name="logout" size={15} color={dark ? '#96B0A7' : '#304942'} />
           </Pressable>
         </View>
-
-        <Pressable
-          onPress={() => router.push('/')}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingVertical: 4,
-          }}
-        >
-          <Text
-            style={{
-              color: dark ? '#7E9990' : '#506962',
-              fontSize: 11.5,
-              fontFamily: 'Inter_500Medium',
-            }}
-          >
-            {`← ${t('webBanking.backToSite')}`}
-          </Text>
-        </Pressable>
       </View>
     </View>
   );
