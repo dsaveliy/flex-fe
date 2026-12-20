@@ -1,10 +1,11 @@
-import { Stack } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { restoreLanguageOnce } from '@/i18n';
 import { Platform, View } from 'react-native';
 
 import { useSession } from '@/auth';
+import { isBankSubdomain } from '@/features/site/webOrigin';
 import { showsTutorialAutomatically, useTutorialProgress } from '@/features/tutorial/progress';
 import { SearchShortcut } from '@/features/search/SearchShortcut';
 import { AppProviders } from '@/providers/AppProviders';
@@ -70,14 +71,41 @@ const OPERATION_SHEET_OPTIONS = {
 function RootStack() {
   const { status } = useSession();
   const { id, progress } = useTutorialProgress();
+  const pathname = usePathname();
   const needsGuide = showsTutorialAutomatically && !!id && !progress?.seen;
+  const isWaitingForState =
+    status === 'loading' || (showsTutorialAutomatically && !!id && !progress);
+
+  // Отслеживаем переход signedOut -> signedIn через реф, чтобы пережить промежуточный
+  // кадр загрузки progress и гарантированно отправить пользователя в /home (а не на `/`)
+  const prevStatusRef = useRef(status);
+  const pendingPostLoginRef = useRef(false);
+
+  if (prevStatusRef.current === 'signedOut' && status === 'signedIn') {
+    pendingPostLoginRef.current = true;
+  }
+  prevStatusRef.current = status;
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || isWaitingForState) return;
+    if (status === 'signedIn' && pendingPostLoginRef.current) {
+      pendingPostLoginRef.current = false;
+      const target = needsGuide ? '/tutorial' : '/home';
+      const timer = setTimeout(() => {
+        router.replace(target);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [status, isWaitingForState, needsGuide, pathname]);
 
   // пока refresh из Keychain обменивается на новую пару — пустой фон, как при загрузке шрифтов
-  if (status === 'loading' || (showsTutorialAutomatically && id && !progress)) {
+  if (isWaitingForState) {
     return <View style={{ flex: 1, backgroundColor: darkTheme.colors.backgroundTop }} />;
   }
 
   const signedIn = status === 'signedIn';
+  const showMarketingPages = Platform.OS === 'web' && !isBankSubdomain();
 
   return (
     <WebBankingShell signedIn={signedIn} needsGuide={needsGuide}>
@@ -112,9 +140,11 @@ function RootStack() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      {/* Публичный motion-сайт Flex доступен в браузере вне зависимости от статуса сессии */}
+      {/* На основном домене `/` показывает публичный сайт; на поддомене app.* `/` редиректит в кабинет */}
       <Stack.Protected guard={Platform.OS === 'web'}>
         <Stack.Screen name="index" />
+      </Stack.Protected>
+      <Stack.Protected guard={showMarketingPages}>
         <Stack.Screen name="tariffs" />
         <Stack.Screen name="tech" />
         <Stack.Screen name="download" />

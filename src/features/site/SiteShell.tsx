@@ -1,6 +1,6 @@
-import { type Href, router, usePathname } from 'expo-router';
+import { type Href, usePathname } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { useSession } from '@/auth';
 import { type AppLanguage, changeLanguage } from '@/i18n';
@@ -9,6 +9,8 @@ import { FlexWordmark, useWebViewport } from '@/ui';
 import { FlexAiWidget } from './FlexAiWidget';
 import { MagneticButton } from './MagneticButton';
 import { useSiteCopy } from './siteI18n';
+import { SiteLink } from './SiteLink';
+import { getBankEntryUrl } from './webOrigin';
 
 const LANG_ORDER: AppLanguage[] = ['ru', 'en', 'be'];
 
@@ -38,9 +40,7 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
     { href: '/download', match: ['/download'], label: copy.chrome.nav.download },
   ];
 
-  const openCabinet = () => {
-    router.push(signedIn ? '/home' : '/login');
-  };
+  const bankEntryUrl = getBankEntryUrl(signedIn);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#07100D', position: 'relative', overflow: 'hidden' }}>
@@ -119,14 +119,35 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
             gap: 12,
           }}
         >
-          {/* Левый цельный кластер: Логотип + тонкий разделитель + вкладки навигации */}
+          {/* Левый цельный кластер: на мобиле кнопка меню + логотип, на ПК логотип + разделитель + вкладки */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: isMobile ? 10 : 24 }}>
-            <Pressable
-              onPress={() => router.push('/')}
-              style={{ flexDirection: 'row', alignItems: 'center' }}
-            >
-              <FlexWordmark size={28} />
-            </Pressable>
+            {isMobile ? (
+              <Pressable
+                onPress={() => setMobileMenuOpen((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityLabel="Menu"
+                style={{
+                  width: 36,
+                  height: 36,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 12,
+                  backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(140, 209, 173, 0.18)',
+                }}
+              >
+                <Text style={{ color: '#EEF8F4', fontSize: 13, fontFamily: 'Inter_600SemiBold' }}>
+                  {mobileMenuOpen ? '✕' : '☰'}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            <SiteLink href="/">
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <FlexWordmark size={28} />
+              </View>
+            </SiteLink>
 
             {!isMobile ? (
               <>
@@ -143,26 +164,26 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
                       m === '/' ? pathname === '/' : pathname.startsWith(m),
                     );
                     return (
-                      <Pressable
-                        key={item.href.toString()}
-                        onPress={() => router.push(item.href)}
-                        style={{
-                          paddingHorizontal: 13,
-                          paddingVertical: 7,
-                          borderRadius: 999,
-                          backgroundColor: active ? 'rgba(63, 212, 159, 0.16)' : 'transparent',
-                        }}
-                      >
-                        <Text
+                      <SiteLink key={item.href.toString()} href={item.href.toString()}>
+                        <View
                           style={{
-                            color: active ? '#7EE7C2' : '#96B0A7',
-                            fontSize: 13,
-                            fontFamily: active ? 'Inter_600SemiBold' : 'Inter_500Medium',
+                            paddingHorizontal: 13,
+                            paddingVertical: 7,
+                            borderRadius: 999,
+                            backgroundColor: active ? 'rgba(63, 212, 159, 0.16)' : 'transparent',
                           }}
                         >
-                          {item.label}
-                        </Text>
-                      </Pressable>
+                          <Text
+                            style={{
+                              color: active ? '#7EE7C2' : '#96B0A7',
+                              fontSize: 13,
+                              fontFamily: active ? 'Inter_600SemiBold' : 'Inter_500Medium',
+                            }}
+                          >
+                            {item.label}
+                          </Text>
+                        </View>
+                      </SiteLink>
                     );
                   })}
                 </View>
@@ -170,29 +191,12 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
             ) : null}
           </View>
 
-          {/* Правая сторона шапки: чистая кнопка входа (без лишнего переключателя языков рядом) */}
+          {/* Правая сторона шапки: на ПК — вход в интернет-банк в новой вкладке, на мобиле — установка */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            {isMobile ? (
-              <Pressable
-                onPress={() => setMobileMenuOpen((prev) => !prev)}
-                style={{
-                  paddingHorizontal: 11,
-                  paddingVertical: 7,
-                  borderRadius: 12,
-                  backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                  borderWidth: 1,
-                  borderColor: 'rgba(140, 209, 173, 0.18)',
-                }}
-              >
-                <Text style={{ color: '#EEF8F4', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}>
-                  {mobileMenuOpen ? '✕' : '☰'}
-                </Text>
-              </Pressable>
-            ) : null}
-
             <MagneticButton
               label={isDesktop ? copy.chrome.ctaDesktop : copy.chrome.ctaMobile}
-              onPress={isDesktop ? openCabinet : () => router.push('/download')}
+              href={isDesktop ? bankEntryUrl : '/download'}
+              newTab={isDesktop}
               variant="accent"
               size="md"
             />
@@ -216,29 +220,32 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
                 m === '/' ? pathname === '/' : pathname.startsWith(m),
               );
               return (
-                <Pressable
+                <SiteLink
                   key={item.href.toString()}
-                  onPress={() => {
-                    setMobileMenuOpen(false);
-                    router.push(item.href);
-                  }}
-                  style={{
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                    borderRadius: 14,
-                    backgroundColor: active ? 'rgba(63, 212, 159, 0.14)' : 'rgba(255,255,255,0.03)',
-                  }}
+                  href={item.href.toString()}
+                  fullWidth
+                  onPressAfter={() => setMobileMenuOpen(false)}
                 >
-                  <Text
+                  <View
                     style={{
-                      color: active ? '#7EE7C2' : '#DCECE6',
-                      fontSize: 14,
-                      fontFamily: 'Inter_600SemiBold',
+                      width: '100%',
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      borderRadius: 14,
+                      backgroundColor: active ? 'rgba(63, 212, 159, 0.14)' : 'rgba(255,255,255,0.03)',
                     }}
                   >
-                    {item.label}
-                  </Text>
-                </Pressable>
+                    <Text
+                      style={{
+                        color: active ? '#7EE7C2' : '#DCECE6',
+                        fontSize: 14,
+                        fontFamily: 'Inter_600SemiBold',
+                      }}
+                    >
+                      {item.label}
+                    </Text>
+                  </View>
+                </SiteLink>
               );
             })}
           </View>
@@ -271,15 +278,23 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
           >
             <View
               style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
+                flexDirection: isMobile ? 'column' : 'row',
+                flexWrap: isMobile ? 'nowrap' : 'wrap',
                 alignItems: 'flex-start',
                 justifyContent: 'space-between',
                 gap: 20,
               }}
             >
-              <View style={{ gap: 6, maxWidth: 480 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View
+                style={{
+                  gap: 6,
+                  maxWidth: isMobile ? '100%' : 480,
+                  width: isMobile ? '100%' : undefined,
+                  flexShrink: 1,
+                  minWidth: 0,
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <FlexWordmark size={20} />
                   <Text style={{ color: '#6E8980', fontSize: 12, fontFamily: 'Inter_400Regular', marginTop: 1 }}>
                     · flexbank.online
@@ -291,39 +306,43 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
                     fontSize: 12,
                     lineHeight: 18,
                     fontFamily: 'Inter_400Regular',
+                    flexShrink: 1,
                   }}
                 >
                   {copy.chrome.disclaimer}
                 </Text>
               </View>
 
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18 }}>
-                <Pressable onPress={() => router.push('/status')}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  columnGap: isMobile ? 14 : 18,
+                  rowGap: 10,
+                  maxWidth: '100%',
+                }}
+              >
+                <SiteLink href="/status">
                   <Text style={{ color: '#9AB4AC', fontSize: 12.5, fontFamily: 'Inter_500Medium' }}>
                     {copy.chrome.apiStatus}
                   </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => void Linking.openURL('https://flexbank.online/api/v1/docs')}
-                >
+                </SiteLink>
+                <SiteLink href="https://flexbank.online/api/v1/docs" newTab>
                   <Text style={{ color: '#9AB4AC', fontSize: 12.5, fontFamily: 'Inter_500Medium' }}>
                     OpenAPI Docs
                   </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => void Linking.openURL('https://github.com/dsaveliy/flex-fe')}
-                >
+                </SiteLink>
+                <SiteLink href="https://github.com/dsaveliy/flex-fe" newTab>
                   <Text style={{ color: '#9AB4AC', fontSize: 12.5, fontFamily: 'Inter_500Medium' }}>
                     GitHub · Frontend
                   </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => void Linking.openURL('https://github.com/dsaveliy/flex-be')}
-                >
+                </SiteLink>
+                <SiteLink href="https://github.com/dsaveliy/flex-be" newTab>
                   <Text style={{ color: '#9AB4AC', fontSize: 12.5, fontFamily: 'Inter_500Medium' }}>
                     GitHub · Backend
                   </Text>
-                </Pressable>
+                </SiteLink>
               </View>
             </View>
 
@@ -332,14 +351,23 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
                 paddingTop: 14,
                 borderTopWidth: 1,
                 borderTopColor: 'rgba(255, 255, 255, 0.06)',
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
+                flexDirection: isMobile ? 'column' : 'row',
+                flexWrap: isMobile ? 'nowrap' : 'wrap',
+                alignItems: isMobile ? 'flex-start' : 'center',
                 justifyContent: 'space-between',
                 gap: 12,
               }}
             >
-              <Text style={{ color: '#617B73', fontSize: 11.5, fontFamily: 'Inter_400Regular' }}>
+              <Text
+                style={{
+                  color: '#617B73',
+                  fontSize: 11.5,
+                  lineHeight: 17,
+                  fontFamily: 'Inter_400Regular',
+                  flexShrink: 1,
+                  maxWidth: '100%',
+                }}
+              >
                 {copy.chrome.footerMeta}
               </Text>
 

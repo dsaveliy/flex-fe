@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -6,9 +5,10 @@ import Svg, { Path } from 'react-native-svg';
 import { CardBrandMark } from '@/features/cards/CardBrandMark';
 import { EmvChip } from '@/features/cards/CardLighting';
 import { palette } from '@/theme';
-import { FlexCardBrand, Icon } from '@/ui';
+import { FlexCardBrand, Icon, useWebViewport } from '@/ui';
 
 import { useSiteCopy } from './siteI18n';
+import { SiteLink } from './SiteLink';
 
 export type HeroCardSkinId = 'mint' | 'dark' | 'emerald';
 
@@ -265,6 +265,7 @@ export function InteractiveCard3D({
     onSelectSkin?.(next);
   };
 
+  const { isMobile } = useWebViewport();
   const { copy } = useSiteCopy();
   const skin = HERO_CARD_VARIANTS.find((v) => v.id === skinId) ?? HERO_CARD_VARIANTS[0];
 
@@ -273,11 +274,31 @@ export function InteractiveCard3D({
   const glareRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
+  const canHoverTilt =
+    !isMobile &&
+    (typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function' ||
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
   useEffect(() => {
+    if (!canHoverTilt) {
+      if (cardRef.current) {
+        cardRef.current.style.transform =
+          'perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      }
+      if (holoRef.current) {
+        holoRef.current.style.transform = 'translate3d(0px, 0, 0)';
+        holoRef.current.style.opacity = skin.onDark ? '0.12' : '0.18';
+      }
+      if (glareRef.current) {
+        glareRef.current.style.backgroundImage =
+          'radial-gradient(circle at 50% 50%, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.08) 30%, transparent 64%)';
+      }
+    }
     return () => {
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
     };
-  }, []);
+  }, [canHoverTilt, skin.onDark]);
 
   const guillochePaths = useMemo(() => {
     const lines: string[] = [];
@@ -323,6 +344,7 @@ export function InteractiveCard3D({
     clientX?: number;
     clientY?: number;
   }) => {
+    if (!canHoverTilt) return;
     const rect = event.currentTarget?.getBoundingClientRect?.();
     if (!rect || event.clientX == null || event.clientY == null) return;
     const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
@@ -331,17 +353,20 @@ export function InteractiveCard3D({
   };
 
   const handleMouseLeave = () => {
+    if (!canHoverTilt) return;
     applyTilt(0, 0, 50, 50, false);
   };
 
   return (
     <View style={{ width: '100%', maxWidth: 392, alignSelf: 'center', alignItems: 'center' }}>
-      {/* Стабильная зона наведения — не вращается, чтобы курсор не «соскальзывал» на краях */}
+      {/* Стабильная зона наведения — активна только на ПК с мышкой, на мобиле карта статична */}
       <View
-        {...({
-          onMouseMove: handleMouseMove,
-          onMouseLeave: handleMouseLeave,
-        } as object)}
+        {...(canHoverTilt
+          ? ({
+              onMouseMove: handleMouseMove,
+              onMouseLeave: handleMouseLeave,
+            } as object)
+          : {})}
         style={{ width: '100%', padding: 6 }}
       >
         <View
@@ -366,7 +391,7 @@ export function InteractiveCard3D({
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
               isolation: 'isolate',
-              cursor: 'pointer',
+              cursor: canHoverTilt ? 'pointer' : 'default',
             } as unknown as ViewStyle
           }
         >
@@ -473,15 +498,16 @@ export function InteractiveCard3D({
         })}
       </View>
 
-      <Pressable
-        onPress={() => router.push('/tariffs')}
-        {...({ dataSet: { flex: 'vol-btn' } } as object)}
-        style={{ marginTop: 10, paddingHorizontal: 10, paddingVertical: 4 }}
-      >
-        <Text style={{ color: '#7EE7C2', fontSize: 12.5, fontFamily: 'Inter_600SemiBold' }}>
-          {copy.card3d.moreAboutTariffs}
-        </Text>
-      </Pressable>
+      <SiteLink href="/tariffs">
+        <View
+          {...({ dataSet: { flex: 'vol-btn' } } as object)}
+          style={{ marginTop: 10, paddingHorizontal: 10, paddingVertical: 4 }}
+        >
+          <Text style={{ color: '#7EE7C2', fontSize: 12.5, fontFamily: 'Inter_600SemiBold' }}>
+            {copy.card3d.moreAboutTariffs}
+          </Text>
+        </View>
+      </SiteLink>
     </View>
   );
 }

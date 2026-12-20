@@ -488,7 +488,7 @@
       "title": "Вход",
       "subtitle": "Войдите по телефону или email",
       "identifier": "Телефон или email",
-      "identifierPlaceholder": "+375 29 000-00-00 или name@mail.by",
+      "identifierPlaceholder": "Введите ваш телефон или почту",
       "password": "Пароль",
       "passwordPlaceholder": "Ваш пароль",
       "submit": "Войти",

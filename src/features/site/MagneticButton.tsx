@@ -1,9 +1,14 @@
-import { useState } from 'react';
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { type Href, router } from 'expo-router';
+import { createElement, useState } from 'react';
+import { Linking, Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 export type MagneticButtonProps = {
   label: string;
-  onPress: () => void;
+  onPress?: () => void;
+  /** Если задан `href`, кнопка рендерится как настоящая ссылка `<a href>` (работает клик колёсиком и Ctrl+Click) */
+  href?: string;
+  /** Открывать `href` в новой вкладке (`target="_blank"`) */
+  newTab?: boolean;
   variant?: 'accent' | 'secondary' | 'subtle';
   size?: 'md' | 'lg';
   style?: ViewStyle;
@@ -17,6 +22,8 @@ export type MagneticButtonProps = {
 export function MagneticButton({
   label,
   onPress,
+  href,
+  newTab = false,
   variant = 'accent',
   size = 'lg',
   style,
@@ -88,10 +95,112 @@ export function MagneticButton({
   const scale = pressed ? 0.97 : hover ? 1.03 : 1;
   const translateY = pressed ? 1 : hover ? -2.5 : 0;
 
+  const visualSurface = (
+    <View
+      style={
+        {
+          position: 'relative',
+          overflow: 'hidden',
+          paddingHorizontal: padH,
+          paddingVertical: padV,
+          borderRadius: radius,
+          cursor: 'pointer',
+          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${translateY}px) scale(${scale})`,
+          transition:
+            'transform 170ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, border-color 220ms ease',
+          ...baseBackground,
+        } as unknown as ViewStyle
+      }
+    >
+      {/* Живой блик, бегущий за курсором */}
+      <View
+        pointerEvents="none"
+        style={
+          {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            opacity: hover ? 1 : 0,
+            transition: 'opacity 220ms ease',
+            backgroundImage: isAccent
+              ? `radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,0.42) 0%, rgba(166,245,215,0.18) 38%, transparent 72%)`
+              : `radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(126,231,194,0.28) 0%, rgba(255,255,255,0.08) 40%, transparent 72%)`,
+          } as ViewStyle
+        }
+      />
+
+      <Text
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          color: isAccent ? '#FFFFFF' : isSubtle ? '#7EE7C2' : '#EEF8F4',
+          fontSize: size === 'lg' ? 14 : 12.5,
+          fontFamily: 'Inter_600SemiBold',
+          textAlign: 'center',
+        }}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+
+  if (Platform.OS === 'web' && href) {
+    const isExternal = /^https?:\/\//i.test(href);
+    return (
+      <View style={[{ perspective: '700px' } as ViewStyle, style]}>
+        {createElement(
+          'a',
+          {
+            href,
+            target: newTab ? '_blank' : undefined,
+            rel: newTab ? 'noopener noreferrer' : undefined,
+            style: {
+              textDecoration: 'none',
+              display: 'block',
+              color: 'inherit',
+            },
+            onMouseMove: handleMouseMove,
+            onMouseEnter: handleMouseEnter,
+            onMouseLeave: handleMouseLeave,
+            onMouseDown: () => setPressed(true),
+            onMouseUp: () => setPressed(false),
+            onClick: (e: {
+              button?: number;
+              metaKey?: boolean;
+              ctrlKey?: boolean;
+              shiftKey?: boolean;
+              altKey?: boolean;
+              preventDefault: () => void;
+            }) => {
+              onPress?.();
+              if (newTab || isExternal) return;
+              if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                e.preventDefault();
+                router.push(href as Href);
+              }
+            },
+          },
+          visualSurface,
+        )}
+      </View>
+    );
+  }
+
   return (
     <View style={[{ perspective: '700px' } as ViewStyle, style]}>
       <Pressable
-        onPress={onPress}
+        onPress={() => {
+          onPress?.();
+          if (href) {
+            if (/^https?:\/\//i.test(href)) {
+              void Linking.openURL(href);
+            } else {
+              router.push(href as Href);
+            }
+          }
+        }}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
         {...({
@@ -99,52 +208,8 @@ export function MagneticButton({
           onMouseEnter: handleMouseEnter,
           onMouseLeave: handleMouseLeave,
         } as object)}
-        style={
-          {
-            position: 'relative',
-            overflow: 'hidden',
-            paddingHorizontal: padH,
-            paddingVertical: padV,
-            borderRadius: radius,
-            cursor: 'pointer',
-            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${translateY}px) scale(${scale})`,
-            transition:
-              'transform 170ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, border-color 220ms ease',
-            ...baseBackground,
-          } as unknown as ViewStyle
-        }
       >
-        {/* Живой блик, бегущий за курсором */}
-        <View
-          pointerEvents="none"
-          style={
-            {
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              opacity: hover ? 1 : 0,
-              transition: 'opacity 220ms ease',
-              backgroundImage: isAccent
-                ? `radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,0.42) 0%, rgba(166,245,215,0.18) 38%, transparent 72%)`
-                : `radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(126,231,194,0.28) 0%, rgba(255,255,255,0.08) 40%, transparent 72%)`,
-            } as ViewStyle
-          }
-        />
-
-        <Text
-          style={{
-            position: 'relative',
-            zIndex: 2,
-            color: isAccent ? '#FFFFFF' : isSubtle ? '#7EE7C2' : '#EEF8F4',
-            fontSize: size === 'lg' ? 14 : 12.5,
-            fontFamily: 'Inter_600SemiBold',
-            textAlign: 'center',
-          }}
-        >
-          {label}
-        </Text>
+        {visualSurface}
       </Pressable>
     </View>
   );

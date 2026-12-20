@@ -460,7 +460,7 @@
       "title": "Уваход",
       "subtitle": "Увайдзіце па нумары тэлефона або электроннай пошце",
       "identifier": "Тэлефон або электронная пошта",
-      "identifierPlaceholder": "+375… або name@mail.by",
+      "identifierPlaceholder": "Увядзіце ваш тэлефон або пошту",
       "password": "Пароль",
       "passwordPlaceholder": "Ваш пароль",
       "submit": "Увайсці",

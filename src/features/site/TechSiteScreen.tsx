@@ -133,7 +133,7 @@ export function TechSiteScreen() {
       >
         {/* 1. Header + Stepped Interactive Token Flow */}
         <View style={{ gap: 20 }}>
-          <View style={{ gap: 10, maxWidth: 680 }}>
+          <View style={{ gap: 10, maxWidth: 680, width: '100%' }}>
             <Text
               style={{
                 color: '#3FD49F',
@@ -170,14 +170,14 @@ export function TechSiteScreen() {
           <SiteCard style={{ padding: isMobile ? 20 : 32, gap: 28 }}>
             <View
               style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
+                flexDirection: isMobile ? 'column' : 'row',
+                flexWrap: isMobile ? 'nowrap' : 'wrap',
+                alignItems: isMobile ? 'flex-start' : 'center',
                 justifyContent: 'space-between',
                 gap: 14,
               }}
             >
-              <View style={{ gap: 4 }}>
+              <View style={{ gap: 4, flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
                 <Text
                   style={{
                     color: isMint ? '#7EE7C2' : '#C7B8F0',
@@ -437,6 +437,7 @@ export function TechSiteScreen() {
                       <Text
                         style={{
                           flex: 1,
+                          minWidth: 0,
                           color: '#9AB4AC',
                           fontSize: 13,
                           lineHeight: 20,
@@ -530,14 +531,14 @@ export function TechSiteScreen() {
         <View style={{ gap: 20 }}>
           <View
             style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'flex-end',
+              flexDirection: isMobile ? 'column' : 'row',
+              flexWrap: isMobile ? 'nowrap' : 'wrap',
+              alignItems: isMobile ? 'flex-start' : 'flex-end',
               justifyContent: 'space-between',
               gap: 10,
             }}
           >
-            <View style={{ gap: 4 }}>
+            <View style={{ gap: 4, flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
               <Text
                 style={{
                   color: '#3FD49F',
@@ -592,7 +593,7 @@ export function TechSiteScreen() {
                       {member.short}
                     </Text>
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={{ color: '#EEF8F4', fontSize: 14.5, fontFamily: 'Inter_700Bold' }}>
                       {member.name}
                     </Text>

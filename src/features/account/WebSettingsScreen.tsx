@@ -357,15 +357,6 @@ export function WebSettingsScreen() {
 
   const sessionCard = (
     <GlassCard contentStyle={rowPadding}>
-      {!isDesktop ? (
-        <ListRow
-          title={t('webBanking.backToSite')}
-          left={<Icon name="home" color={theme.colors.accent} />}
-          right={<Icon name="chevronRight" size={16} color={theme.colors.textMuted} />}
-          onPress={() => router.push('/')}
-          showDivider
-        />
-      ) : null}
       <ListRow
         title={t('account.rows.logOut')}
         left={<Icon name="logout" color={theme.colors.negative} />}
