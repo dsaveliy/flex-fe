@@ -119,8 +119,30 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
             gap: 12,
           }}
         >
-          {/* Левый цельный кластер: Логотип + тонкий разделитель + вкладки навигации */}
+          {/* Левый цельный кластер: на мобиле кнопка меню + логотип, на ПК логотип + разделитель + вкладки */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: isMobile ? 10 : 24 }}>
+            {isMobile ? (
+              <Pressable
+                onPress={() => setMobileMenuOpen((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityLabel="Menu"
+                style={{
+                  width: 36,
+                  height: 36,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 12,
+                  backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(140, 209, 173, 0.18)',
+                }}
+              >
+                <Text style={{ color: '#EEF8F4', fontSize: 13, fontFamily: 'Inter_600SemiBold' }}>
+                  {mobileMenuOpen ? '✕' : '☰'}
+                </Text>
+              </Pressable>
+            ) : null}
+
             <Pressable
               onPress={() => router.push('/')}
               style={{ flexDirection: 'row', alignItems: 'center' }}
@@ -170,26 +192,8 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
             ) : null}
           </View>
 
-          {/* Правая сторона шапки: чистая кнопка входа (без лишнего переключателя языков рядом) */}
+          {/* Правая сторона шапки: чистая кнопка входа / установки */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            {isMobile ? (
-              <Pressable
-                onPress={() => setMobileMenuOpen((prev) => !prev)}
-                style={{
-                  paddingHorizontal: 11,
-                  paddingVertical: 7,
-                  borderRadius: 12,
-                  backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                  borderWidth: 1,
-                  borderColor: 'rgba(140, 209, 173, 0.18)',
-                }}
-              >
-                <Text style={{ color: '#EEF8F4', fontSize: 12, fontFamily: 'Inter_600SemiBold' }}>
-                  {mobileMenuOpen ? '✕' : '☰'}
-                </Text>
-              </Pressable>
-            ) : null}
-
             <MagneticButton
               label={isDesktop ? copy.chrome.ctaDesktop : copy.chrome.ctaMobile}
               onPress={isDesktop ? openCabinet : () => router.push('/download')}
