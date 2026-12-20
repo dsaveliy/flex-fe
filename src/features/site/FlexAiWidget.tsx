@@ -176,7 +176,7 @@ export function FlexAiWidget({
     bottom: isMobile ? 14 : 24,
     left: isMobile && open ? 14 : undefined,
     zIndex: 60,
-  } as ViewStyle;
+  } as unknown as ViewStyle;
 
   if (!open) {
     return (
