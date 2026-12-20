@@ -208,7 +208,7 @@ export const mockAuthApi = {
 
   async refresh(body: RefreshRequest): Promise<TokenPair> {
     const db = await getDb();
-    const claims = await verifyJws<AccessClaims>(body.refreshToken, MOCK_AUTH.keys.level1);
+    const claims = await verifyJws<AccessClaims>(body.refreshToken ?? '', MOCK_AUTH.keys.level1);
     if (!claims) fail(401, 'TOKEN_INVALID');
     if (claims.type !== 'refresh') fail(401, 'WRONG_TOKEN_TYPE');
 

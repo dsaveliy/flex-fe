@@ -11,7 +11,8 @@
       "bundleIdentifier": "by.flex.mobile"
     },
     "android": {
-      "package": "by.flex.mobile"
+      "package": "by.flex.mobile",
+      "allowBackup": false
     },
     "web": {
       "bundler": "metro",

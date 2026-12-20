@@ -310,16 +310,20 @@ export type LoginRequest = {
   identifier: string;
   password: string;
   deviceId: string;
+  /** web: refresh в HttpOnly-cookie, в ответе `refreshToken: null` */
+  refreshCookie?: boolean;
 };
 
 /** пара токенов Уровня 1 (JWS compact) */
 export type TokenPair = {
   accessToken: string;
-  refreshToken: string;
+  /** `null` — refresh выдан в HttpOnly-cookie (web) */
+  refreshToken: string | null;
 };
 
 export type RefreshRequest = {
-  refreshToken: string;
+  /** без него сервер берёт refresh из HttpOnly-cookie (web) */
+  refreshToken?: string;
   deviceId: string;
 };
 

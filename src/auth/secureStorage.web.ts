@@ -1,6 +1,8 @@
 /**
- * web-вариант: Keychain нет, поэтому localStorage. в проде refresh на web
- * будет в httpOnly-cookie (выставляет сервер), а биометрии на web нет.
+ * web-вариант: Keychain нет, поэтому localStorage — только для несекретных значений
+ * (id устройства, язык, флаги подсказок). токенов здесь нет: с настоящим сервером refresh
+ * лежит в HttpOnly-cookie, которую ставит сервер (`sessionActions.ts`), access — только в памяти.
+ * биометрии на web нет.
  */
 export const SECURE_KEYS = {
   refreshToken: 'flex.auth.refresh',

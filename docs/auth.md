@@ -68,7 +68,7 @@ JSON в camelCase, как у остальных эндпоинтов (`docs/home
 | `GET /auth/verify/status?verificationId=…` | — | Проверка результата после перехода по ссылке из письма → `{remaining: Channel[]}` |
 | `POST /auth/verify/resend` | — | `{verificationId, channel}` → `204`. Для `email` повторно отправляет ссылку |
 | `POST /auth/login` | — | `{identifier, password, deviceId}` → `{accessToken, refreshToken}` |
-| `POST /auth/refresh` | refresh в теле (web — httpOnly-cookie) | `{refreshToken, deviceId}` → `{accessToken, refreshToken}` |
+| `POST /auth/refresh` | refresh в теле (web — HttpOnly-cookie `flex_refresh`) | `{refreshToken, deviceId}` → `{accessToken, refreshToken}`; web: `{deviceId}` → `{accessToken, refreshToken: null}` |
 | `POST /auth/logout` | access | → `204`; отзывает весь `sid` |
 | `GET /auth/crypto/status?device_id=` | access | → `CryptoAccessStatus {role, kycStatus, biometricEnabled, lockedUntil, blocked}` |
 | `POST /kyc/applications` | access | → `204`; `kycStatus = pending` |
@@ -137,7 +137,7 @@ src/auth/                      ядро сессии, без UI
   session.ts                   сессия Уровня 1 в памяти: access, refresh, claims, статус
   cryptoSession.ts             crypto-токен в памяти, таймеры неактивности и предела, закрытие после 60 с в фоне
   sessionActions.ts            вход, single-flight refresh, выход, холодный старт, закрытие Crypto (через baseApi)
-  secureStorage(.web).ts       Keychain/Keystore (web — localStorage): refresh, device_id, секрет Face ID
+  secureStorage(.web).ts       Keychain/Keystore: refresh, device_id, секрет Face ID (web — localStorage только для device_id и настроек, без токенов)
   deviceId.ts                  UUID установки, хранится в Keychain
   biometrics.ts                наличие Face ID / Touch ID, секрет за биометрией
   validation.ts                правила полей (общие для форм и mock-сервера)
@@ -207,7 +207,7 @@ app/(tabs)/crypto.tsx          всё ниже шапки — внутри <Cryp
 2. **Face ID.**
    - Сейчас: сервер выдаёт секрет устройства, клиент хранит его в Keychain с доступом только через биометрию.
    - По ТЗ: подпись challenge ключом из Secure Enclave / Android Keystore. Для этого нужен нативный модуль.
-3. **Web.** Refresh должен быть в httpOnly + Secure + SameSite cookie, плюс CSRF-токен. Сейчас на web он лежит в `localStorage`, это только для разработки.
+3. **Web.** С настоящим сервером refresh лежит в cookie `flex_refresh` с `HttpOnly`, `SameSite=Strict`, `Path=/api/v1/auth` и `Secure` на HTTPS: вход отправляет `refreshCookie: true`, обновление — только `deviceId`. Access хранится только в памяти, в `localStorage` и `sessionStorage` токенов нет (отчёт 7-5, F-02). Отдельный CSRF-токен не нужен: cookie уходит только на `/auth/*` того же сайта, а ответ с access может прочитать только скрипт того же адреса. Mock на web по-прежнему хранит refresh в `localStorage` — это режим разработки.
 4. **Не входит в первую версию:**
    - подтверждение критичных операций (`/auth/crypto/confirm`);
    - список устройств;
