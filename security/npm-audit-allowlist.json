@@ -1,5 +1,5 @@
 {
-  "description": "Принятые риски npm audit (отчёт 7-5). Каждая запись — строка реестра рисков R-03 в flex-be/docs/security/owasp-review.md. Высокие принимаются только с согласия преподавателя.",
+  "description": "Принятые риски npm audit (отчёт 7-5). Каждая запись — строка реестра рисков (R-03, R-06) в flex-be/docs/security/owasp-review.md. Высокие принимаются только с согласия преподавателя.",
   "accepted": [
     {
       "advisory": "GHSA-qr28-fpjm-wq7f",
@@ -11,6 +11,12 @@
       "advisory": "GHSA-vcc3-ghjq-m6fr",
       "package": "decode-uri-component (expo-router → query-string)",
       "risk": "R-03: то же, средняя важность",
+      "until": "2027-02-28"
+    },
+    {
+      "advisory": "GHSA-rwwr-mcmf-whxp",
+      "package": "plist 3.1.1 (expo → @expo/config-plugins → xcode → simple-plist)",
+      "risk": "R-06: рекурсия в разборе бинарного plist; только инструмент сборки (expo prebuild читает plist самого проекта), в приложение не попадает; исправление — новый Expo SDK",
       "until": "2027-02-28"
     }
   ]
