@@ -240,7 +240,7 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
         eyebrow: 'FLEX AI · READ-ONLY АССИСТЕНТ',
         title: 'Встроенный ИИ, который знает ваш бюджет — и ничего не может сломать',
         subtitle:
-          'Flex AI работает на быстрой LLM (Groq) поверх точных SQL-агрегатов PostgreSQL. Он помогает понимать траты, отвечает на вопросы в закреплённом чате и на сайте — строго в режиме «только чтение», без доступа к переводам и чужим счетам.',
+          'Flex AI работает поверх точных SQL-агрегатов PostgreSQL. Он помогает понимать траты, отвечает на вопросы в закреплённом чате и на сайте — строго в режиме «только чтение», без доступа к переводам и чужим счетам.',
         ctaTry: 'Попробовать Flex AI сейчас →',
         previewBadge: 'Сводка за 30 дней',
         previewDelta: '↓ 14% к прошл. мес.',
@@ -272,7 +272,7 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
           {
             tag: 'БЕЗОПАСНОСТЬ',
             title: 'Строго Read-Only и изоляция',
-            desc: 'Вся математика считается в PostgreSQL по вашему user_id, в модель уходят только обезличенные цифры, без инструментов записи и изменения баланса.',
+            desc: 'Вся математика считается в PostgreSQL по вашему user_id, в Flex AI уходят только обезличенные цифры, без инструментов записи и изменения баланса.',
           },
         ],
       },
@@ -595,7 +595,7 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
         eyebrow: 'FLEX AI · READ-ONLY ASSISTANT',
         title: 'Built-in AI that understands your spending — with zero write access',
         subtitle:
-          'Flex AI runs on fast Groq inference over exact PostgreSQL aggregates. It summarizes your month, answers questions in a pinned chat and on the website — strictly read-only, with no ability to move money or touch other accounts.',
+          'Flex AI works on top of exact PostgreSQL aggregates. It summarizes your month, answers questions in a pinned chat and on the website — strictly read-only, with no ability to move money or touch other accounts.',
         ctaTry: 'Try Flex AI right now →',
         previewBadge: '30-day overview',
         previewDelta: '↓ 14% vs prev',
@@ -627,7 +627,7 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
           {
             tag: 'SECURITY',
             title: 'Strict Read-Only isolation',
-            desc: 'All math runs in PostgreSQL scoped to your user_id; only anonymized aggregates reach the LLM, with zero mutation tools.',
+            desc: 'All math runs in PostgreSQL scoped to your user_id; only anonymized aggregates reach Flex AI, with zero mutation tools.',
           },
         ],
       },
@@ -950,7 +950,7 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
         eyebrow: 'FLEX AI · READ-ONLY АСІСТЭНТ',
         title: 'Убудаваны ІІ, які разумее ваш бюджэт — і нічога не можа змяніць',
         subtitle:
-          'Flex AI працуе на хуткай LLM (Groq) паверх дакладных SQL-агрэгатаў PostgreSQL. Дапамагае разбіраць траты, адказвае ў замацаваным чаце і на сайце — строга ў рэжыме «толькі чытанне», без доступу да пераводаў і чужых рахункаў.',
+          'Flex AI працуе паверх дакладных SQL-агрэгатаў PostgreSQL. Дапамагае разбіраць траты, адказвае ў замацаваным чаце і на сайце — строга ў рэжыме «толькі чытанне», без доступу да пераводаў і чужых рахункаў.',
         ctaTry: 'Паспрабаваць Flex AI зараз →',
         previewBadge: 'Зводка за 30 дзён',
         previewDelta: '↓ 14% да мінулага',
@@ -982,7 +982,7 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
           {
             tag: 'БЯСПЕКА',
             title: 'Строга Read-Only і ізаляцыя',
-            desc: 'Уся матэматыка лічыцца ў PostgreSQL па вашым user_id, у мадэль трапляюць толькі абязлічаныя лічбы, без інструментаў запісу.',
+            desc: 'Уся матэматыка лічыцца ў PostgreSQL па вашым user_id, у Flex AI трапляюць толькі абязлічаныя лічбы, без інструментаў запісу.',
           },
         ],
       },

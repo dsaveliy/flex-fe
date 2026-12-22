@@ -98,10 +98,10 @@ async function sendToFlexAi(
 
   if (USE_MOCK_API || !API_BASE_URL) {
     return lang === 'en'
-      ? 'I am running in offline demo mode right now. Connect to Flex API to get live Groq insights on your spending and rates.'
+      ? 'I am running in offline demo mode right now. Connect to Flex API to get live insights on your spending and rates.'
       : lang === 'be'
         ? 'Зараз я працую ў дэма-рэжыме без сервера. Падключыце API Flex для жывых адказаў і аналітыкі.'
-        : 'Сейчас я работаю в локальном демо-режиме. На сервере Flex AI подключён к Groq и разбирает ваши траты и курсы в реальном времени.';
+        : 'Сейчас я работаю в локальном демо-режиме. На сервере Flex AI разбирает ваши траты и курсы в реальном времени.';
   }
 
   try {
