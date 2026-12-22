@@ -10,7 +10,6 @@ import { QuickActions } from '@/features/home/QuickActions';
 import { useTheme } from '@/theme';
 import {
   ErrorState,
-  GlassButton,
   GlassCard,
   Icon,
   Screen,
@@ -155,17 +154,6 @@ export default function HomeScreen() {
             eyebrow={t(`greeting.${greetingSlot}`)}
             title={user.data?.firstName ?? ''}
             titleAccessory={user.data ? <GreetingIcon slot={greetingSlot} /> : null}
-            actions={
-              Platform.OS === 'web' ? (
-                <GlassButton
-                  shape="circle"
-                  icon="search"
-                  size={theme.sizes.avatarLarge}
-                  accessibilityLabel={t('search.title')}
-                  onPress={() => router.push('/search')}
-                />
-              ) : null
-            }
           />
 
           <View style={{ marginTop: -theme.spacing.md }}>{balanceBlock}</View>

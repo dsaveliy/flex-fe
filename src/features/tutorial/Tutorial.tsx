@@ -7,7 +7,7 @@ import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'rea
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { setSearchShortcut, useSearchShortcut } from '@/features/search/preference';
+import { setMessagesTab, setSearchShortcut, useMessagesTab, useSearchShortcut } from '@/features/search/preference';
 import { LanguagePicker } from '@/i18n/LanguagePicker';
 import { ThemeProvider, useTheme } from '@/theme';
 import { FlexWordmark, GlassButton, ScreenBackdrop, Text, Touchable, useAccessibilityFlags } from '@/ui';
@@ -33,6 +33,7 @@ function TourContent({ userId, step, onAdvance }: { userId: string; step: number
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const enabled = useSearchShortcut();
+  const messagesTab = useMessagesTab();
   const { progress } = useTutorialProgress();
   const [finishing, setFinishing] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -86,7 +87,13 @@ function TourContent({ userId, step, onAdvance }: { userId: string; step: number
             <Animated.View key={scene} entering={reduceMotion ? undefined : FadeIn.duration(260)}
               exiting={reduceMotion ? undefined : FadeOut.duration(110)}>
               {scene === 'crypto' ? <WidgetsScene width={artWidth} onDragging={setDragging} /> :
-                <SearchScene width={artWidth} enabled={enabled} onToggle={setSearchShortcut} />}
+                <SearchScene
+                  width={artWidth}
+                  enabled={enabled}
+                  onToggle={setSearchShortcut}
+                  messagesEnabled={messagesTab}
+                  onToggleMessages={setMessagesTab}
+                />}
             </Animated.View>
           )}
         </View>

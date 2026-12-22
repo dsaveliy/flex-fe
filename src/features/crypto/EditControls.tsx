@@ -12,7 +12,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useTheme } from '@/theme';
-import { AvatarButton, GlassButton, Icon, Text, Touchable, useAccessibilityFlags } from '@/ui';
+import { AvatarButton, GlassButton, Icon, Text, Touchable, useAccessibilityFlags, useWebViewport } from '@/ui';
 
 export type EditControlsProps = {
   editing: boolean;
@@ -32,7 +32,8 @@ export function EditControls({ editing, onEdit, onDone, onAdd }: EditControlsPro
   const { t } = useTranslation();
   const theme = useTheme();
   const { reduceMotion } = useAccessibilityFlags();
-  const isWeb = Platform.OS === 'web';
+  const { isDesktop } = useWebViewport();
+  const isWebDesktop = Platform.OS === 'web' && isDesktop;
   const size = theme.sizes.avatarLarge;
   const gap = theme.spacing.sm;
   const wide = size * 2 + gap;
@@ -71,8 +72,9 @@ export function EditControls({ editing, onEdit, onDone, onAdd }: EditControlsPro
     opacity: interpolate(progress.value, [0.4, 1], [0, 1], Extrapolation.CLAMP),
   }));
 
-  // На вебе аватара профиля справа сверху нет — кнопка редактирования аккуратно выровнена по правому краю
-  if (isWeb) {
+  // На десктопном вебе аватара профиля справа сверху нет (настройки в левом сайдбаре);
+  // на мобильном вебе (PWA) и нативных платформах аватар остаётся на месте рядом с карандашом
+  if (isWebDesktop) {
     return (
       <View style={[styles.row, { gap }]}>
         {editing ? (

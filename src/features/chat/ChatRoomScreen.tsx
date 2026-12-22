@@ -190,9 +190,22 @@ export function ChatRoomScreen() {
         justifyContent: 'space-between',
         gap: 12,
         paddingHorizontal: isWebDesktop ? 24 : theme.spacing.lg,
-        paddingVertical: 12,
+        paddingTop: isWebDesktop ? 12 : Math.max(insets.top, 12),
+        paddingBottom: 12,
+        flexShrink: 0,
+        zIndex: 20,
+        backgroundColor: theme.isDark ? 'rgba(9, 21, 18, 0.88)' : 'rgba(244, 250, 247, 0.90)',
         borderBottomWidth: 1,
         borderBottomColor: theme.colors.divider,
+        ...(Platform.OS === 'web'
+          ? ({
+              paddingTop: isWebDesktop
+                ? '12px'
+                : 'max(env(safe-area-inset-top, 0px), 12px)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+            } as object)
+          : null),
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
@@ -248,8 +261,19 @@ export function ChatRoomScreen() {
     <Screen
       scrollable={false}
       contentBottomInset={0}
+      style={
+        isWeb
+          ? ({
+              height: '100dvh',
+              maxHeight: '100dvh',
+              overflow: 'hidden',
+            } as object)
+          : undefined
+      }
       contentContainerStyle={{
         paddingTop: isWeb ? 0 : headerHeight,
+        flex: 1,
+        minHeight: 0,
         ...(isWebDesktop ? { width: '100%', maxWidth: 960, alignSelf: 'center' as const } : null),
       }}
     >
@@ -290,7 +314,7 @@ export function ChatRoomScreen() {
       {webHeader}
 
       <KeyboardAvoidingView
-        style={styles.fill}
+        style={[styles.fill, { minHeight: 0 }]}
         behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
       >
         <ConnectionBanner />

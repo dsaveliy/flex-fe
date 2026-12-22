@@ -2,6 +2,8 @@ import { router, usePathname } from 'expo-router';
 import { type ReactNode, useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { useMessagesTab, useSearchShortcut } from '@/features/search/preference';
+
 import { useWebViewport } from './hooks/useAppDimensions';
 import { MobileWebBankingGate, useIsStandalonePwa } from './MobileWebBankingGate';
 import { WebBankingSidebar } from './WebBankingSidebar';
@@ -22,15 +24,13 @@ const AUTH_OR_ONBOARDING_PATHS = new Set([
   '/tutorial',
 ]);
 
-const MOBILE_DOCK_PATHS = new Set([
+const CORE_MOBILE_DOCK_PATHS = new Set([
   '/home',
   '/(tabs)/home',
   '/cards',
   '/(tabs)/cards',
   '/crypto',
   '/(tabs)/crypto',
-  '/messages',
-  '/account',
 ]);
 
 export type WebBankingShellProps = {
@@ -46,14 +46,17 @@ export type WebBankingShellProps = {
  * - На iOS/Android прозрачно возвращает `children` без изменений.
  * - В обычном мобильном браузере (< 960px, не PWA) закрывает доступ к интернет-банкингу
  *   оверлеем установки приложения / PWA (`MobileWebBankingGate`), не размонтируя `<Stack>`.
- * - В установленном PWA на телефоне (`display-mode: standalone`) открывает полноценный
- *   мобильный банкинг с 5-вкладочным объёмным доком (и автоматически переводит с `/` в банк).
+ * - В установленном PWA на телефоне (`display-mode: standalone`) повторяет логику нативного
+ *   мобильного приложения: 3 нижних вкладки (Главная · Крипто · Карты), профиль-настройки
+ *   с аватара в шапке каждой страницы, плюс настраиваемые «Чаты» и «Поиск» в нижней панели.
  * - В десктопном браузере (>= 960px) держит левый сайдбар постоянно во всех разделах банкинга.
  */
 export function WebBankingShell({ signedIn, needsGuide, children }: WebBankingShellProps) {
   const pathname = usePathname();
   const { isDesktop } = useWebViewport();
   const isStandalonePwa = useIsStandalonePwa();
+  const messagesTab = useMessagesTab();
+  const searchShortcut = useSearchShortcut();
 
   const normalized = pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
   const isPublicSite = PUBLIC_SITE_PATHS.has(normalized);
@@ -73,7 +76,13 @@ export function WebBankingShell({ signedIn, needsGuide, children }: WebBankingSh
   const showMobileGate = !isPublicSite && !isDesktop && !isStandalonePwa;
   const inBankingChrome = !isPublicSite && !showMobileGate && signedIn && !needsGuide && !isAuthOrGuide;
   const showDesktopSidebar = inBankingChrome && isDesktop;
-  const showMobileDock = inBankingChrome && !isDesktop && isStandalonePwa && MOBILE_DOCK_PATHS.has(normalized);
+  const onMessagesRoot = normalized === '/messages' || normalized === '/(tabs)/messages';
+  const onFindRoot = normalized === '/find' || normalized === '/(tabs)/find';
+  const isMobileDockRoute =
+    CORE_MOBILE_DOCK_PATHS.has(normalized) ||
+    (messagesTab && onMessagesRoot) ||
+    (searchShortcut && onFindRoot);
+  const showMobileDock = inBankingChrome && !isDesktop && isStandalonePwa && isMobileDockRoute;
 
   return (
     <View style={{ flex: 1, flexDirection: showDesktopSidebar ? 'row' : 'column', position: 'relative' }}>

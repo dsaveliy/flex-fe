@@ -8,7 +8,7 @@ import { WebSettingsScreen } from '@/features/account/WebSettingsScreen';
 import { AuthDebugCard } from '@/features/auth/AuthDebugCard';
 import { CryptoSecurityCard } from '@/features/auth/CryptoSecurityCard';
 import { UnreadBadge } from '@/features/chat/ChatListRow';
-import { setSearchShortcut, useSearchShortcut } from '@/features/search/preference';
+import { setMessagesTab, setSearchShortcut, useMessagesTab, useSearchShortcut } from '@/features/search/preference';
 import { LanguagePicker } from '@/i18n/LanguagePicker';
 import { useBalancePrivacy } from '@/providers/BalancePrivacyProvider';
 import { useTheme, useThemeContext } from '@/theme';
@@ -40,6 +40,7 @@ export default function AccountScreen() {
 function NativeAccountScreen() {
   const { t } = useTranslation();
   const searchShortcut = useSearchShortcut();
+  const messagesTab = useMessagesTab();
   const theme = useTheme();
   const { themeName, setThemeName } = useThemeContext();
   const { hidden, setHidden } = useBalancePrivacy();
@@ -120,6 +121,9 @@ function NativeAccountScreen() {
           <ListRow title={t('search.setting')} subtitle={t('search.hint')}
             left={<Icon name="search" color={theme.colors.accent} />}
             right={<Toggle accessibilityLabel={t('search.setting')} value={searchShortcut} onValueChange={setSearchShortcut} />} showDivider />
+          <ListRow title={t('chat.tabSetting')} subtitle={t('chat.tabHint')}
+            left={<Icon name="chat" color={theme.colors.accent} />}
+            right={<Toggle accessibilityLabel={t('chat.tabSetting')} value={messagesTab} onValueChange={setMessagesTab} />} showDivider />
           <LanguagePicker />
           <ListRow title={t('tutorial.replay')} left={<Icon name="star" color={theme.colors.accent} />}
             onPress={() => router.push('/tutorial')} showDivider />
