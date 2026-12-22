@@ -90,6 +90,9 @@ export function WebMobileDock() {
           paddingHorizontal: 14,
           paddingBottom: Math.max(insets.bottom, 12) + browserBar,
         },
+        ({
+          paddingBottom: `calc(max(env(safe-area-inset-bottom, 0px), 12px) + ${browserBar}px)`,
+        } as unknown as ViewStyle),
       ]}
     >
       <View

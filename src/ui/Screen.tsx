@@ -95,6 +95,11 @@ export function Screen({
       ? { width: '100%', maxWidth: 880, alignSelf: 'center' }
       : undefined;
 
+  const webSafeTopStyle =
+    isWeb && headerHeight === 0
+      ? ({ paddingTop: `calc(env(safe-area-inset-top, 0px) + ${theme.spacing.sm}px)` } as unknown as ViewStyle)
+      : undefined;
+
   const content = scrollable ? (
     <Animated.ScrollView
       {...scrollProps}
@@ -106,6 +111,7 @@ export function Screen({
           paddingTop: topInset,
           paddingBottom: bottomInset,
         },
+        webSafeTopStyle,
         pushedDesktopStyle,
         contentContainerStyle,
       ]}
@@ -128,6 +134,7 @@ export function Screen({
       style={[
         styles.fill,
         { paddingTop: insets.top + theme.spacing.sm, paddingBottom: bottomInset },
+        webSafeTopStyle,
         pushedDesktopStyle,
         contentContainerStyle,
       ]}
