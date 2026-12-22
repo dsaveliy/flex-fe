@@ -98,12 +98,14 @@ export function SiteShell({ children, aiOpen, onAiOpenChange }: SiteShellProps) 
         style={
           {
             zIndex: 30,
+            flexShrink: 0,
             backgroundColor: 'rgba(8, 18, 15, 0.88)',
             backdropFilter: 'blur(14px)',
             WebkitBackdropFilter: 'blur(14px)',
             borderBottomWidth: 1,
             borderBottomColor: 'rgba(140, 209, 173, 0.14)',
-          } as ViewStyle
+            paddingTop: 'env(safe-area-inset-top, 0px)',
+          } as unknown as ViewStyle
         }
       >
         <View

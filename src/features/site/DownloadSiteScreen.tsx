@@ -1064,7 +1064,13 @@ export function DownloadSiteScreen() {
             <InstallNotes items={d.androidSteps} />
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
-              <MagneticButton label={d.androidCta} href={githubUrl} newTab variant="secondary" size="md" />
+              <MagneticButton
+                label={d.androidCta}
+                href="https://github.com/dsaveliy/flex-fe/releases/latest/download/flex-android.apk"
+                newTab
+                variant="secondary"
+                size="md"
+              />
             </View>
           </View>
 
