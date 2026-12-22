@@ -117,6 +117,7 @@ function RootStack() {
         <Stack.Screen name="linked-cards" options={PUSH_SCREEN_OPTIONS} />
         {/* сообщения: список из профиля и экран чата (docs/chat.md) */}
         <Stack.Screen name="messages/index" options={PUSH_SCREEN_OPTIONS} />
+        <Stack.Screen name="messages/ai" options={PUSH_SCREEN_OPTIONS} />
         <Stack.Screen name="messages/[roomId]" options={PUSH_SCREEN_OPTIONS} />
         <Stack.Screen name="messages/new" options={OPERATION_SHEET_OPTIONS} />
         <Stack.Screen name="messages/money" options={OPERATION_SHEET_OPTIONS} />

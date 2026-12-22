@@ -48,6 +48,19 @@ export type SiteCopy = {
     searchTitle: string;
     searchDesc: string;
     searchSamples: Record<SearchDemoKey, Array<{ tag: string; title: string; meta: string; val: string }>>;
+    aiSection: {
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      ctaTry: string;
+      previewBadge: string;
+      previewDelta: string;
+      previewSpent: string;
+      previewInsight: string;
+      previewCats: Array<{ label: string; pct: number }>;
+      previewChatLink: string;
+      cards: Array<{ tag: string; title: string; desc: string }>;
+    };
     faqEyebrow: string;
     faqTitle: string;
     faqAskAi: string;
@@ -221,6 +234,46 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
         '7421': [
           { tag: 'Карта', title: 'Flex Mint Virtual · •••• 7421', meta: 'Активна · Лимит 5 000 BYN', val: '14 820.50 BYN' },
           { tag: 'Выписка', title: 'Отчёт по карте •• 7421 (PDF)', meta: 'Вложение в чате', val: '240 KB' },
+        ],
+      },
+      aiSection: {
+        eyebrow: 'FLEX AI · READ-ONLY АССИСТЕНТ',
+        title: 'Встроенный ИИ, который знает ваш бюджет — и ничего не может сломать',
+        subtitle:
+          'Flex AI работает на быстрой LLM (Groq) поверх точных SQL-агрегатов PostgreSQL. Он помогает понимать траты, отвечает на вопросы в закреплённом чате и на сайте — строго в режиме «только чтение», без доступа к переводам и чужим счетам.',
+        ctaTry: 'Попробовать Flex AI сейчас →',
+        previewBadge: 'Сводка за 30 дней',
+        previewDelta: '↓ 14% к прошл. мес.',
+        previewSpent: 'Траты: 684.50 BYN',
+        previewInsight:
+          'За последние 30 дней вы потратили на 14% меньше, чем месяцем ранее. Главная категория — Покупки (52%), на втором месте Кафе и кофе (27%).',
+        previewCats: [
+          { label: 'Покупки', pct: 52 },
+          { label: 'Кафе и кофе', pct: 27 },
+          { label: 'Транспорт', pct: 21 },
+        ],
+        previewChatLink: 'Перейти в чат с Flex AI',
+        cards: [
+          {
+            tag: 'НА ГЛАВНОЙ',
+            title: 'Сводка расходов за 30 дней',
+            desc: 'Футуристичный виджет прямо под балансом: динамика к прошлому месяцу, топ-3 категории и сворачивание в одну компактную строку.',
+          },
+          {
+            tag: 'В ЧАТАХ',
+            title: 'Закреплённый чат с Flex AI',
+            desc: 'Всегда сверху рядом с Поддержкой и Сообществом. Можно спросить про свои траты, курсы BTC/USD или выбор карты Flex.',
+          },
+          {
+            tag: 'НА САЙТЕ',
+            title: 'Живой консультант 24/7',
+            desc: 'Помогает разобраться с тарифами Mint / Graphite / Obsidian, установкой PWA на iOS/Android и актуальными курсами.',
+          },
+          {
+            tag: 'БЕЗОПАСНОСТЬ',
+            title: 'Строго Read-Only и изоляция',
+            desc: 'Вся математика считается в PostgreSQL по вашему user_id, в модель уходят только обезличенные цифры, без инструментов записи и изменения баланса.',
+          },
         ],
       },
       faqEyebrow: 'FAQ',
@@ -538,6 +591,46 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
           { tag: 'Statement', title: 'Card •• 7421 Statement (PDF)', meta: 'Chat attachment', val: '240 KB' },
         ],
       },
+      aiSection: {
+        eyebrow: 'FLEX AI · READ-ONLY ASSISTANT',
+        title: 'Built-in AI that understands your spending — with zero write access',
+        subtitle:
+          'Flex AI runs on fast Groq inference over exact PostgreSQL aggregates. It summarizes your month, answers questions in a pinned chat and on the website — strictly read-only, with no ability to move money or touch other accounts.',
+        ctaTry: 'Try Flex AI right now →',
+        previewBadge: '30-day overview',
+        previewDelta: '↓ 14% vs prev',
+        previewSpent: 'Spent: 684.50 BYN',
+        previewInsight:
+          'Over the last 30 days you spent 14% less than the previous month. Top category is Shopping (52%), followed by Cafes (27%).',
+        previewCats: [
+          { label: 'Shopping', pct: 52 },
+          { label: 'Cafes', pct: 27 },
+          { label: 'Transport', pct: 21 },
+        ],
+        previewChatLink: 'Open Flex AI chat',
+        cards: [
+          {
+            tag: 'HOME WIDGET',
+            title: '30-day spending overview',
+            desc: 'A futuristic card right below your balance: month-over-month delta, top 3 categories, and a 1-line collapsed pill mode.',
+          },
+          {
+            tag: 'IN CHATS',
+            title: 'Pinned Flex AI chat',
+            desc: 'Always pinned at the top alongside Support and Community. Ask about your spending, live BTC/USD rates, or card tiers.',
+          },
+          {
+            tag: 'ON THE SITE',
+            title: '24/7 live consultant',
+            desc: 'Explains Mint, Graphite, and Obsidian cards, iOS/Android PWA installation, and current market quotes.',
+          },
+          {
+            tag: 'SECURITY',
+            title: 'Strict Read-Only isolation',
+            desc: 'All math runs in PostgreSQL scoped to your user_id; only anonymized aggregates reach the LLM, with zero mutation tools.',
+          },
+        ],
+      },
       faqEyebrow: 'FAQ',
       faqTitle: 'Frequently asked questions',
       faqAskAi: '✦ Ask Flex AI',
@@ -851,6 +944,46 @@ export const SITE_COPY: Record<AppLanguage, SiteCopy> = {
         '7421': [
           { tag: 'Карта', title: 'Flex Mint Virtual · •••• 7421', meta: 'Актыўная · Ліміт 5 000 BYN', val: '14 820.50 BYN' },
           { tag: 'Выпіска', title: 'Справаздача па карце •• 7421 (PDF)', meta: 'Укладанне ў чаце', val: '240 KB' },
+        ],
+      },
+      aiSection: {
+        eyebrow: 'FLEX AI · READ-ONLY АСІСТЭНТ',
+        title: 'Убудаваны ІІ, які разумее ваш бюджэт — і нічога не можа змяніць',
+        subtitle:
+          'Flex AI працуе на хуткай LLM (Groq) паверх дакладных SQL-агрэгатаў PostgreSQL. Дапамагае разбіраць траты, адказвае ў замацаваным чаце і на сайце — строга ў рэжыме «толькі чытанне», без доступу да пераводаў і чужых рахункаў.',
+        ctaTry: 'Паспрабаваць Flex AI зараз →',
+        previewBadge: 'Зводка за 30 дзён',
+        previewDelta: '↓ 14% да мінулага',
+        previewSpent: 'Траты: 684.50 BYN',
+        previewInsight:
+          'За апошнія 30 дзён вы патрацілі на 14% менш, чым месяцам раней. Галоўная катэгорыя — Пакупкі (52%), на другім месцы Кавярні (27%).',
+        previewCats: [
+          { label: 'Пакупкі', pct: 52 },
+          { label: 'Кавярні', pct: 27 },
+          { label: 'Транспарт', pct: 21 },
+        ],
+        previewChatLink: 'Перайсці ў чат з Flex AI',
+        cards: [
+          {
+            tag: 'НА ГАЛОЎНАЙ',
+            title: 'Зводка выдаткаў за 30 дзён',
+            desc: 'Футурыстычны віджэт пад балансам: дынаміка да мінулага месяца, топ-3 катэгорыі і згортванне ў адзін кампактны радок.',
+          },
+          {
+            tag: 'У ЧАТАХ',
+            title: 'Замацаваны чат з Flex AI',
+            desc: 'Заўсёды зверху побач з Падтрымкай і Супольнасцю. Можна спытаць пра свае траты, курсы BTC/USD або выбар карткі Flex.',
+          },
+          {
+            tag: 'НА САЙЦЕ',
+            title: 'Жывы кансультант 24/7',
+            desc: 'Дапамагае разабрацца з тарыфамі Mint / Graphite / Obsidian, усталяваннем PWA на iOS/Android і актуальнымі курсамі.',
+          },
+          {
+            tag: 'БЯСПЕКА',
+            title: 'Строга Read-Only і ізаляцыя',
+            desc: 'Уся матэматыка лічыцца ў PostgreSQL па вашым user_id, у мадэль трапляюць толькі абязлічаныя лічбы, без інструментаў запісу.',
+          },
         ],
       },
       faqEyebrow: 'FAQ',

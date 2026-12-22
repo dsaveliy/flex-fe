@@ -15,8 +15,9 @@ export default function TabsLayout() {
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="home" options={{ title: t('tabs.home') }} />
       <Tabs.Screen name="crypto" options={{ title: t('tabs.crypto') }} />
-      <Tabs.Screen name="find" options={{ title: t('search.title') }} />
       <Tabs.Screen name="cards" options={{ title: t('tabs.cards') }} />
+      <Tabs.Screen name="messages" options={{ title: t('tabs.messages') }} />
+      <Tabs.Screen name="find" options={{ title: t('search.title') }} />
     </Tabs>
   );
 }

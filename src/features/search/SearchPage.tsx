@@ -21,7 +21,6 @@ import {
   useWebViewport,
 } from '@/ui';
 import { CRYPTO_SECTIONS } from '@/features/crypto/cryptoSections';
-import { SearchAiInsight } from './SearchAiInsight';
 import { pageSize, searchData, type Hit, type Kind, type Scope, type Sort } from './source';
 
 const groups: Record<Scope, Kind[]> = {
@@ -140,15 +139,6 @@ function SearchForm({ scope }: { scope: Scope }) {
         <View style={wrap}>{(['relevance','newest','oldest'] as const).map(s =>
           <Chip key={s} label={t('search.' + s)} selected={sort === s} onPress={() => setSort(s)} />)}</View>
       </GlassCard>}
-      {allowed && q.length >= 2 ? (
-        <SearchAiInsight
-          query={q}
-          scope={scope}
-          category={category}
-          days={days}
-          signedIn={signedIn}
-        />
-      ) : null}
       {!allowed ? <Text>{t('search.locked')}</Text> : !text.trim() ? <Text color="textMuted">{t('search.prompt')}</Text>
         : q !== text.trim() || results.isPending ? <Text>{t('common.loading')}</Text>
         : results.isError ? <ErrorState onRetry={() => void results.refetch()} />

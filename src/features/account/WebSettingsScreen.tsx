@@ -8,12 +8,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { api, queryKeys, USE_MOCK_API, useUser } from '@/api';
+import { api, queryKeys, USE_MOCK_API, useChatUnreadCount, useUser } from '@/api';
 import { useLogout, useSession } from '@/auth';
 import { isValidEmail, normalizeEmail } from '@/auth/validation';
 import { AuthDebugCard } from '@/features/auth/AuthDebugCard';
 import { authErrorMessage } from '@/features/auth/authErrors';
 import { CryptoSecurityCard } from '@/features/auth/CryptoSecurityCard';
+import { UnreadBadge } from '@/features/chat/ChatListRow';
+import { setMessagesTab, setSearchShortcut, useMessagesTab, useSearchShortcut } from '@/features/search/preference';
 import { LanguagePicker } from '@/i18n/LanguagePicker';
 import { useBalancePrivacy } from '@/providers/BalancePrivacyProvider';
 import { useTheme, useThemeContext } from '@/theme';
@@ -53,6 +55,9 @@ export function WebSettingsScreen() {
   const router = useRouter();
   const logout = useLogout();
   const queryClient = useQueryClient();
+  const unread = useChatUnreadCount();
+  const searchShortcut = useSearchShortcut();
+  const messagesTab = useMessagesTab();
 
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
@@ -320,6 +325,36 @@ export function WebSettingsScreen() {
         right={<Toggle value={hidden} onValueChange={setHidden} />}
         showDivider
       />
+      {!isDesktop ? (
+        <>
+          <ListRow
+            title={t('search.setting')}
+            subtitle={t('search.hint')}
+            left={<Icon name="search" color={theme.colors.accent} />}
+            right={
+              <Toggle
+                accessibilityLabel={t('search.setting')}
+                value={searchShortcut}
+                onValueChange={setSearchShortcut}
+              />
+            }
+            showDivider
+          />
+          <ListRow
+            title={t('chat.tabSetting')}
+            subtitle={t('chat.tabHint')}
+            left={<Icon name="chat" color={theme.colors.accent} />}
+            right={
+              <Toggle
+                accessibilityLabel={t('chat.tabSetting')}
+                value={messagesTab}
+                onValueChange={setMessagesTab}
+              />
+            }
+            showDivider
+          />
+        </>
+      ) : null}
       <ListRow
         title={t('account.rows.theme')}
         left={<Icon name="moon" color={theme.colors.accent} />}
@@ -384,11 +419,34 @@ export function WebSettingsScreen() {
               }
         }
       >
-        <ScreenHeader
-          size="large"
-          title={t('webBanking.settingsTitle')}
-          subtitle={t('webBanking.settingsSubtitle')}
-        />
+        {isDesktop ? (
+          <ScreenHeader
+            size="large"
+            title={t('webBanking.settingsTitle')}
+            subtitle={t('webBanking.settingsSubtitle')}
+          />
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <GlassButton
+              shape="circle"
+              icon="undo"
+              size={38}
+              accessibilityLabel={t('webBanking.back')}
+              onPress={() => {
+                if (router.canGoBack()) router.back();
+                else router.navigate('/home');
+              }}
+            />
+            <View style={{ flex: 1 }}>
+              <ScreenHeader
+                size="large"
+                title={t('account.title')}
+                subtitle={t('webBanking.settingsSubtitle')}
+                hideAvatar
+              />
+            </View>
+          </View>
+        )}
 
         {isDesktop ? (
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 24 }}>
@@ -404,6 +462,20 @@ export function WebSettingsScreen() {
           </View>
         ) : (
           <View style={{ gap: theme.spacing.xl }}>
+            <GlassCard contentStyle={rowPadding}>
+              <ListRow
+                title={t('account.rows.messages')}
+                subtitle={t('account.messagesHint')}
+                left={<Icon name="chat" color={theme.colors.accent} />}
+                right={
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+                    {unread > 0 ? <UnreadBadge count={unread} /> : null}
+                    <Icon name="chevronRight" size={16} color={theme.colors.textMuted} />
+                  </View>
+                }
+                onPress={() => router.push('/messages')}
+              />
+            </GlassCard>
             {accountCard}
             {preferencesCard}
             {securityCard}

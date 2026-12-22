@@ -4,6 +4,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme';
 
 import { AvatarButton } from './AvatarButton';
+import { useWebViewport } from './hooks/useAppDimensions';
 import { SectionChevron, SectionSwitch } from './SectionSwitch';
 import { Text } from './Text';
 
@@ -37,6 +38,8 @@ export function ScreenHeader({
   size = 'default',
 }: ScreenHeaderProps) {
   const theme = useTheme();
+  const { isDesktop } = useWebViewport();
+  const isWebDesktop = Platform.OS === 'web' && isDesktop;
   const large = size === 'large';
 
   return (
@@ -74,7 +77,7 @@ export function ScreenHeader({
       </SectionSwitch>
       <View style={[styles.row, { gap: theme.spacing.sm }]}>
         {actions}
-        {hideAvatar || Platform.OS === 'web' ? null : (
+        {hideAvatar || isWebDesktop ? null : (
           <AvatarButton size={large ? theme.sizes.avatarLarge : theme.sizes.avatar} />
         )}
       </View>

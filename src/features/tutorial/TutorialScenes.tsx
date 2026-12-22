@@ -172,7 +172,19 @@ export function WidgetsScene({ width, onDragging }: { width: number; onDragging:
 
 const tabs = ['home', 'crypto', 'cards'] as const;
 
-export function SearchScene({ width, enabled, onToggle }: { width: number; enabled: boolean; onToggle: (value: boolean) => void }) {
+export function SearchScene({
+  width,
+  enabled,
+  onToggle,
+  messagesEnabled,
+  onToggleMessages,
+}: {
+  width: number;
+  enabled: boolean;
+  onToggle: (value: boolean) => void;
+  messagesEnabled: boolean;
+  onToggleMessages: (value: boolean) => void;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -185,9 +197,10 @@ export function SearchScene({ width, enabled, onToggle }: { width: number; enabl
       setQuery('');
     }
   };
+  const previewTabs = messagesEnabled ? ([...tabs, 'chat'] as const) : tabs;
 
-  return <View style={{ width, gap: 12 }}>
-    <View style={[styles.center, { minHeight: 122 }]}>
+  return <View style={{ width, gap: 10 }}>
+    <View style={[styles.center, { minHeight: 112 }]}>
       {open && enabled ? (
         <GlassCard style={{ width }} padding={12}>
           <SearchField placeholder={t('search.query')} value={query} onChangeText={setQuery} />
@@ -197,22 +210,36 @@ export function SearchScene({ width, enabled, onToggle }: { width: number; enabl
         </GlassCard>
       ) : (
         <View accessible={false} style={{ transform: [{ rotate: '-13deg' }] }}>
-          <Glass variant="clear" radius={49} style={[styles.center, { width: 98, height: 98 }]}>
-            <LinearGradient colors={['#ffffff55', '#ffffff00']} style={[StyleSheet.absoluteFill, { borderRadius: 49 }]} />
-            <Icon name="search" size={58} color={theme.colors.accent} strokeWidth={2.2} />
+          <Glass variant="clear" radius={46} style={[styles.center, { width: 92, height: 92 }]}>
+            <LinearGradient colors={['#ffffff55', '#ffffff00']} style={[StyleSheet.absoluteFill, { borderRadius: 46 }]} />
+            <Icon name={messagesEnabled && !enabled ? 'chat' : 'search'} size={52} color={theme.colors.accent} strokeWidth={2.2} />
           </Glass>
         </View>
       )}
     </View>
     <GlassGroup spacing={8} style={[styles.row, { justifyContent: 'center', gap: 8 }]}>
-      <Glass variant="regular" radius={30} style={[styles.row, { gap: 22, padding: 15 }]}>
-        {tabs.map(name => <Icon key={name} name={name} size={21} color={theme.colors.textMuted} />)}
+      <Glass variant="regular" radius={30} style={[styles.row, { gap: messagesEnabled ? 18 : 22, padding: 14 }]}>
+        {previewTabs.map(name => (
+          <Icon
+            key={name}
+            name={name}
+            size={21}
+            color={name === 'chat' ? theme.colors.accent : theme.colors.textMuted}
+          />
+        ))}
       </Glass>
       {enabled && <GlassButton shape="circle" icon="search" accessibilityLabel={t('search.title')} onPress={() => setOpen(value => !value)} />}
     </GlassGroup>
-    <GlassCard padding={12} radius={18} contentStyle={{ ...styles.row, gap: 12 }}>
-      <Text variant="bodyStrong" style={{ flex: 1 }}>{t('search.setting')}</Text>
-      <Toggle accessibilityLabel={t('search.setting')} value={enabled} onValueChange={change} />
+    <GlassCard padding={12} radius={18} contentStyle={{ gap: 10 }}>
+      <View style={{ ...styles.row, gap: 12 }}>
+        <Text variant="bodyStrong" style={{ flex: 1 }}>{t('search.setting')}</Text>
+        <Toggle accessibilityLabel={t('search.setting')} value={enabled} onValueChange={change} />
+      </View>
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.divider }} />
+      <View style={{ ...styles.row, gap: 12 }}>
+        <Text variant="bodyStrong" style={{ flex: 1 }}>{t('chat.tabSetting')}</Text>
+        <Toggle accessibilityLabel={t('chat.tabSetting')} value={messagesEnabled} onValueChange={onToggleMessages} />
+      </View>
     </GlassCard>
   </View>;
 }

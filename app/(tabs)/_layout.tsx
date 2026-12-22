@@ -1,22 +1,24 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useTranslation } from 'react-i18next';
 
-import { useSearchShortcut } from '@/features/search/preference';
+import { useChatUnreadCount } from '@/api';
+import { useMessagesTab, useSearchShortcut } from '@/features/search/preference';
 import { useSearchTutorialHighlight } from '@/features/tutorial/TutorialHint';
 import { fonts, useTheme } from '@/theme';
 
 /**
- * три вкладки; профиль открывается с аватара в шапке (`app/account.tsx`).
- * системный таб-бар: на iOS 26 это настоящий Liquid Glass `UITabBar`
- * (зажатие и перетаскивание выделения, линза, сворачивание при скролле),
- * на Android — Material 3. для web используется `_layout.web.tsx` со
- * своим `GlassTabBar`.
+ * три базовые вкладки (Главная · Крипто · Карты); профиль открывается с аватара в шапке (`app/account.tsx`).
+ * в настройках или туторе можно дополнительно вынести в нижнюю панель «Чаты» и кнопку «Поиск».
+ * системный таб-бар: на iOS 26 это настоящий Liquid Glass `UITabBar`,
+ * на Android — Material 3. для web используется `_layout.web.tsx` со своим `WebMobileDock`.
  */
 export const unstable_settings = { initialRouteName: 'home' };
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const search = useSearchShortcut();
+  const messagesTab = useMessagesTab();
+  const unread = useChatUnreadCount();
   const highlight = useSearchTutorialHighlight(search);
   const theme = useTheme();
 
@@ -44,6 +46,16 @@ export default function TabsLayout() {
           md="credit_card"
         />
         <NativeTabs.Trigger.Label>{t('tabs.cards')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="messages" hidden={!messagesTab}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' }}
+          md="chat"
+        />
+        <NativeTabs.Trigger.Badge hidden={unread <= 0}>
+          {unread > 99 ? '99+' : String(unread)}
+        </NativeTabs.Trigger.Badge>
+        <NativeTabs.Trigger.Label>{t('tabs.messages')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="find" role="search" hidden={!search}>
         <NativeTabs.Trigger.Icon sf={highlight ? 'magnifyingglass.circle.fill' : 'magnifyingglass'} md="search" />

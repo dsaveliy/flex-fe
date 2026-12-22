@@ -743,6 +743,22 @@
         "error": "Couldn't send the rating"
       }
     },
+    "tabSetting": "Chats in bottom navigation",
+    "tabHint": "Pin Messages as a tab in the bottom bar",
+    "pinnedSection": "Pinned",
+    "directSection": "Direct chats",
+    "ai": {
+      "title": "Flex AI",
+      "subtitle": "AI assistant · always online",
+      "badge": "AI",
+      "welcome": "Hi! I’m Flex AI — your personal financial assistant. I can break down your monthly spending, explain cards, Crypto security, or live market rates.",
+      "placeholder": "Ask Flex AI…",
+      "clear": "Clear chat",
+      "quick1": "Break down my monthly spending",
+      "quick2": "BTC and USD rates",
+      "quick3": "How does Crypto security work?",
+      "quick4": "Which Flex card should I pick?"
+    },
     "money": {
       "menu": "Files and money",
       "transfer": "Send money",
@@ -860,8 +876,8 @@
     "moveWidget": "Move Bitcoin",
     "widgetTop": "Bitcoin is in the top row",
     "widgetBottom": "Bitcoin is in the bottom row",
-    "searchTitle": "Search within reach",
-    "searchText": "Turn on search and try finding Coffee across Flex.",
+    "searchTitle": "Customize your bottom bar",
+    "searchText": "Pin Search and Chats to the bottom bar — or keep 3 clean tabs and open everything else from your profile.",
     "searchExample": "Try searching for Coffee",
     "cardsHint": "Swipe to switch cards",
     "cryptoHint": "Customize my desk",

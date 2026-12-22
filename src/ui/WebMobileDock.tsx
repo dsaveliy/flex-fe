@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useChatUnreadCount } from '@/api';
+import { useMessagesTab, useSearchShortcut } from '@/features/search/preference';
+import { useSearchTutorialHighlight } from '@/features/tutorial/TutorialHint';
 import { useTheme } from '@/theme';
 
 import { useBrowserBarInset } from './hooks/useBrowserBarInset';
@@ -18,9 +20,10 @@ type DockItem = {
 };
 
 /**
- * Компактный объёмный нижний док интернет-банкинга для мобильного и планшетного браузера (< 960px).
- * Объединяет все 5 ключевых разделов без дублирования «Профиля» и верхнего аватара:
- * Главная · Карты · Крипто · Чаты · Настройки.
+ * Компактный объёмный нижний док мобильной веб-версии (PWA) по логике нативного приложения:
+ * - 3 базовых раздела: Главная · Крипто · Карты (профиль-настройки открывается с аватара в шапке).
+ * - Если включена настройка «Чаты в нижней панели» — добавляется 4-я кнопка «Чаты».
+ * - Если включена настройка «Поиск в нижней панели» — рядом справа появляется круглая стеклянная кнопка поиска.
  */
 export function WebMobileDock() {
   const { t } = useTranslation();
@@ -29,34 +32,31 @@ export function WebMobileDock() {
   const insets = useSafeAreaInsets();
   const browserBar = useBrowserBarInset();
   const unread = useChatUnreadCount();
+  const messagesTab = useMessagesTab();
+  const searchShortcut = useSearchShortcut();
+  const highlightSearch = useSearchTutorialHighlight(searchShortcut);
   const dark = theme.isDark;
 
   const items: DockItem[] = [
     { href: '/home', matches: ['/home', '/(tabs)/home'], label: t('tabs.home'), icon: 'home' },
-    { href: '/cards', matches: ['/cards', '/(tabs)/cards'], label: t('tabs.cards'), icon: 'cards' },
     { href: '/crypto', matches: ['/crypto', '/(tabs)/crypto'], label: t('tabs.crypto'), icon: 'crypto' },
-    {
-      href: '/messages',
-      matches: ['/messages'],
-      label: t('tabs.messages'),
-      icon: 'chat',
-      badge: unread > 0 ? unread : undefined,
-    },
-    {
-      href: '/account',
-      matches: ['/account', '/profile'],
-      label: t('tabs.settings'),
-      icon: 'sliders',
-    },
+    { href: '/cards', matches: ['/cards', '/(tabs)/cards'], label: t('tabs.cards'), icon: 'cards' },
+    ...(messagesTab
+      ? [
+          {
+            href: '/messages' as Href,
+            matches: ['/messages', '/(tabs)/messages'],
+            label: t('tabs.messages'),
+            icon: 'chat' as IconName,
+            badge: unread > 0 ? unread : undefined,
+          },
+        ]
+      : []),
   ];
 
-  const dockContainerStyle = {
-    height: 66,
-    borderRadius: 24,
-    paddingHorizontal: 6,
-    paddingVertical: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
+  const isSearchActive = pathname === '/find' || pathname === '/(tabs)/find' || pathname === '/search';
+
+  const glassSurfaceStyle = {
     backgroundColor: dark ? 'rgba(13, 28, 23, 0.94)' : 'rgba(255, 255, 255, 0.96)',
     backgroundImage: dark
       ? 'linear-gradient(165deg, rgba(22, 46, 38, 0.96) 0%, rgba(10, 22, 18, 0.98) 100%)'
@@ -70,6 +70,17 @@ export function WebMobileDock() {
     WebkitBackdropFilter: 'blur(16px)',
   } as ViewStyle;
 
+  const dockContainerStyle = {
+    ...glassSurfaceStyle,
+    height: 64,
+    borderRadius: 28,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  } as ViewStyle;
+
   return (
     <View
       pointerEvents="box-none"
@@ -81,106 +92,159 @@ export function WebMobileDock() {
         },
       ]}
     >
-      <View style={[dockContainerStyle, { width: '100%', maxWidth: 520, alignSelf: 'center' }]}>
-        {items.map((item) => {
-          const active = item.matches.some((prefix) =>
-            prefix === '/home' || prefix === '/(tabs)/home'
-              ? pathname === prefix
-              : pathname.startsWith(prefix)
-          );
+      <View
+        pointerEvents="box-none"
+        style={{
+          width: '100%',
+          maxWidth: searchShortcut ? 520 : 440,
+          alignSelf: 'center',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+        }}
+      >
+        <View style={dockContainerStyle}>
+          {items.map((item) => {
+            const active = item.matches.some((prefix) =>
+              prefix === '/home' || prefix === '/(tabs)/home'
+                ? pathname === prefix
+                : pathname.startsWith(prefix)
+            );
 
-          return (
-            <Pressable
-              key={item.matches[0]}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={item.label}
-              onPress={() => {
-                if (!active) router.navigate(item.href);
-              }}
-              style={
-                {
-                  flex: 1,
-                  height: '100%',
-                  borderRadius: 18,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 3,
-                  backgroundColor: active
-                    ? dark
-                      ? 'rgba(63, 212, 159, 0.16)'
-                      : 'rgba(36, 140, 102, 0.13)'
-                    : 'transparent',
-                  borderWidth: active ? 1 : 0,
-                  borderColor: active
-                    ? dark
-                      ? 'rgba(63, 212, 159, 0.30)'
-                      : 'rgba(36, 140, 102, 0.24)'
-                    : 'transparent',
-                } as ViewStyle
-              }
-            >
-              <View style={{ position: 'relative' }}>
-                <Icon
-                  name={item.icon}
-                  size={20}
-                  color={
-                    active
+            return (
+              <Pressable
+                key={item.matches[0]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={item.label}
+                onPress={() => {
+                  if (!active) router.navigate(item.href);
+                }}
+                style={
+                  {
+                    flex: 1,
+                    height: '100%',
+                    borderRadius: 22,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 3,
+                    backgroundColor: active
+                      ? dark
+                        ? 'rgba(63, 212, 159, 0.16)'
+                        : 'rgba(36, 140, 102, 0.13)'
+                      : 'transparent',
+                    borderWidth: active ? 1 : 0,
+                    borderColor: active
+                      ? dark
+                        ? 'rgba(63, 212, 159, 0.30)'
+                        : 'rgba(36, 140, 102, 0.24)'
+                      : 'transparent',
+                  } as ViewStyle
+                }
+              >
+                <View style={{ position: 'relative' }}>
+                  <Icon
+                    name={item.icon}
+                    size={20}
+                    color={
+                      active
+                        ? dark
+                          ? '#7EE7C2'
+                          : '#1B6E50'
+                        : dark
+                          ? '#89A39A'
+                          : '#5A736B'
+                    }
+                  />
+                  {item.badge ? (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: -3,
+                        right: -6,
+                        minWidth: 14,
+                        height: 14,
+                        paddingHorizontal: 3,
+                        borderRadius: 7,
+                        backgroundColor: '#3FD49F',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: '#061510',
+                          fontSize: 9,
+                          fontFamily: 'Inter_700Bold',
+                          lineHeight: 11,
+                        }}
+                      >
+                        {item.badge > 9 ? '9+' : item.badge}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontSize: 10.5,
+                    fontFamily: active ? 'Inter_600SemiBold' : 'Inter_500Medium',
+                    color: active
                       ? dark
                         ? '#7EE7C2'
                         : '#1B6E50'
                       : dark
                         ? '#89A39A'
-                        : '#5A736B'
-                  }
-                />
-                {item.badge ? (
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: -3,
-                      right: -6,
-                      minWidth: 14,
-                      height: 14,
-                      paddingHorizontal: 3,
-                      borderRadius: 7,
-                      backgroundColor: '#3FD49F',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: '#061510',
-                        fontSize: 9,
-                        fontFamily: 'Inter_700Bold',
-                        lineHeight: 11,
-                      }}
-                    >
-                      {item.badge > 9 ? '9+' : item.badge}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text
-                numberOfLines={1}
-                style={{
-                  fontSize: 10.5,
-                  fontFamily: active ? 'Inter_600SemiBold' : 'Inter_500Medium',
-                  color: active
+                        : '#5A736B',
+                  }}
+                >
+                  {item.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {searchShortcut ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('search.title')}
+            accessibilityState={{ selected: isSearchActive }}
+            onPress={() => {
+              if (!isSearchActive) router.navigate('/find');
+            }}
+            style={
+              {
+                ...glassSurfaceStyle,
+                width: 60,
+                height: 60,
+                borderRadius: 30,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderColor:
+                  isSearchActive || highlightSearch
                     ? dark
-                      ? '#7EE7C2'
-                      : '#1B6E50'
-                    : dark
-                      ? '#89A39A'
-                      : '#5A736B',
-                }}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+                      ? 'rgba(63, 212, 159, 0.55)'
+                      : 'rgba(36, 140, 102, 0.42)'
+                    : glassSurfaceStyle.borderColor,
+              } as ViewStyle
+            }
+          >
+            <Icon
+              name="search"
+              size={22}
+              color={
+                isSearchActive || highlightSearch
+                  ? dark
+                    ? '#7EE7C2'
+                    : '#1B6E50'
+                  : dark
+                    ? '#CFE3DC'
+                    : '#2C443D'
+              }
+            />
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

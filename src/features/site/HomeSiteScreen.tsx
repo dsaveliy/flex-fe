@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { useSession } from '@/auth';
-import { useWebViewport } from '@/ui';
+import { FlexWordmark, useWebViewport } from '@/ui';
 
 import { InteractiveCard3D } from './InteractiveCard3D';
 import { MagneticButton } from './MagneticButton';
@@ -620,6 +620,314 @@ export function HomeSiteScreen() {
                 ))}
               </View>
             </SiteCard>
+          </View>
+        </View>
+
+        {/* FLEX AI SHOWCASE */}
+        <View
+          style={{
+            width: '100%',
+            maxWidth: 1180,
+            alignSelf: 'center',
+            paddingHorizontal: isMobile ? 16 : 32,
+            paddingTop: 64,
+            gap: 24,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: isDesktop ? 'row' : 'column',
+              alignItems: isDesktop ? 'flex-end' : 'flex-start',
+              justifyContent: 'space-between',
+              gap: 16,
+            }}
+          >
+            <View style={{ flex: 1, minWidth: 0, maxWidth: 740, gap: 8 }}>
+              <Text
+                style={{
+                  color: '#5CE1E6',
+                  fontSize: 12,
+                  letterSpacing: 1.1,
+                  fontFamily: 'Inter_600SemiBold',
+                }}
+              >
+                {h.aiSection.eyebrow}
+              </Text>
+              <Text
+                style={{
+                  color: '#EEF8F4',
+                  fontSize: isMobile ? 24 : 34,
+                  lineHeight: isMobile ? 30 : 40,
+                  fontFamily: 'Inter_700Bold',
+                  letterSpacing: isMobile ? -1.0 : -1.5,
+                }}
+              >
+                {h.aiSection.title}
+              </Text>
+              <Text
+                style={{
+                  color: '#9AB4AC',
+                  fontSize: 14.5,
+                  lineHeight: 22,
+                  fontFamily: 'Inter_400Regular',
+                }}
+              >
+                {h.aiSection.subtitle}
+              </Text>
+            </View>
+
+            <MagneticButton
+              label={h.aiSection.ctaTry}
+              onPress={() => setAiOpen(true)}
+              variant="accent"
+              size="md"
+            />
+          </View>
+
+          <View
+            style={{
+              flexDirection: isDesktop ? 'row' : 'column',
+              alignItems: 'stretch',
+              gap: 18,
+            }}
+          >
+            {/* Левая колонка: живой футуристичный макет виджета Flex AI */}
+            <View
+              style={
+                {
+                  flex: isDesktop ? 5 : undefined,
+                  borderRadius: 24,
+                  overflow: 'hidden',
+                  backgroundColor: '#0D221D',
+                  backgroundImage:
+                    'linear-gradient(140deg, rgba(16, 48, 40, 0.96) 0%, rgba(10, 24, 24, 0.98) 55%, rgba(18, 32, 48, 0.96) 100%)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(63, 212, 159, 0.36)',
+                  boxShadow:
+                    '0 24px 54px -20px rgba(0, 0, 0, 0.8), 0 0 36px -12px rgba(63, 212, 159, 0.24), inset 0 1px 0 rgba(126, 231, 194, 0.20)',
+                } as ViewStyle
+              }
+            >
+              <View
+                style={
+                  {
+                    height: 2,
+                    width: '100%',
+                    backgroundImage:
+                      'linear-gradient(90deg, transparent 0%, #3FD49F 30%, #5CE1E6 65%, #A78BFA 90%, transparent 100%)',
+                  } as ViewStyle
+                }
+              />
+              <View style={{ padding: 22, gap: 14, flex: 1, justifyContent: 'space-between' }}>
+                <View style={{ gap: 14 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <View
+                        style={
+                          {
+                            width: 8,
+                            height: 8,
+                            borderRadius: 4,
+                            backgroundColor: '#3FD49F',
+                            boxShadow: '0 0 10px #3FD49F',
+                          } as ViewStyle
+                        }
+                      />
+                      <FlexWordmark
+                        size={19}
+                        color="#EEF8F4"
+                        suffix="ai"
+                        suffixColor="#7EE7C2"
+                      />
+                    </View>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 3,
+                        borderRadius: 999,
+                        backgroundColor: 'rgba(92, 225, 230, 0.14)',
+                        borderWidth: 1,
+                        borderColor: 'rgba(92, 225, 230, 0.28)',
+                      }}
+                    >
+                      <Text style={{ color: '#8CEEF0', fontSize: 11, fontFamily: 'Inter_600SemiBold' }}>
+                        {h.aiSection.previewBadge}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: 999,
+                        backgroundColor: 'rgba(63, 212, 159, 0.16)',
+                        borderWidth: 1,
+                        borderColor: 'rgba(63, 212, 159, 0.36)',
+                      }}
+                    >
+                      <Text style={{ color: '#7EE7C2', fontSize: 11.5, fontFamily: 'Inter_600SemiBold' }}>
+                        {h.aiSection.previewDelta}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: 999,
+                        backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                        borderWidth: 1,
+                        borderColor: 'rgba(140, 209, 173, 0.20)',
+                      }}
+                    >
+                      <Text style={{ color: '#D6F2EE', fontSize: 11.5, fontFamily: 'Inter_600SemiBold' }}>
+                        {h.aiSection.previewSpent}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text
+                    style={{
+                      color: '#DFEFEA',
+                      fontSize: 13.5,
+                      lineHeight: 21,
+                      fontFamily: 'Inter_400Regular',
+                    }}
+                  >
+                    {h.aiSection.previewInsight}
+                  </Text>
+
+                  <View style={{ gap: 8 }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        height: 7,
+                        borderRadius: 4,
+                        overflow: 'hidden',
+                        gap: 3,
+                      }}
+                    >
+                      {h.aiSection.previewCats.map((cat, idx) => (
+                        <View
+                          key={cat.label}
+                          style={{
+                            flex: cat.pct,
+                            backgroundColor: ['#3FD49F', '#5CE1E6', '#A78BFA'][idx % 3],
+                            borderRadius: 4,
+                          }}
+                        />
+                      ))}
+                    </View>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+                      {h.aiSection.previewCats.map((cat, idx) => (
+                        <View
+                          key={cat.label}
+                          style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
+                        >
+                          <View
+                            style={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: 3.5,
+                              backgroundColor: ['#3FD49F', '#5CE1E6', '#A78BFA'][idx % 3],
+                            }}
+                          />
+                          <Text style={{ color: '#B8D4CB', fontSize: 11.5, fontFamily: 'Inter_500Medium' }}>
+                            {cat.label}
+                          </Text>
+                          <Text style={{ color: '#7FA096', fontSize: 11, fontFamily: 'Inter_600SemiBold' }}>
+                            {cat.pct}%
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                </View>
+
+                <Pressable
+                  onPress={() => setAiOpen(true)}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    paddingHorizontal: 14,
+                    paddingVertical: 11,
+                    borderRadius: 14,
+                    backgroundColor: 'rgba(63, 212, 159, 0.14)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(63, 212, 159, 0.30)',
+                  }}
+                >
+                  <Text style={{ color: '#7EE7C2', fontSize: 13, fontFamily: 'Inter_600SemiBold' }}>
+                    {h.aiSection.previewChatLink}
+                  </Text>
+                  <Text style={{ color: '#7EE7C2', fontSize: 14, fontFamily: 'Inter_700Bold' }}>→</Text>
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Правая колонка: 4 карточки возможностей и архитектуры Flex AI */}
+            <View
+              style={{
+                flex: isDesktop ? 7 : undefined,
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: 14,
+              }}
+            >
+              {h.aiSection.cards.map((card) => (
+                <SiteCard
+                  key={card.tag}
+                  style={{
+                    flexGrow: 1,
+                    flexBasis: isMobile ? '100%' : '46%',
+                    minWidth: isMobile ? 0 : 240,
+                    padding: 18,
+                    gap: 8,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: '#3FD49F',
+                      fontSize: 10.5,
+                      letterSpacing: 0.9,
+                      fontFamily: 'Inter_700Bold',
+                    }}
+                  >
+                    {card.tag}
+                  </Text>
+                  <Text
+                    style={{
+                      color: '#EEF8F4',
+                      fontSize: 15.5,
+                      fontFamily: 'Inter_600SemiBold',
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    {card.title}
+                  </Text>
+                  <Text
+                    style={{
+                      color: '#9AB4AC',
+                      fontSize: 13,
+                      lineHeight: 20,
+                      fontFamily: 'Inter_400Regular',
+                    }}
+                  >
+                    {card.desc}
+                  </Text>
+                </SiteCard>
+              ))}
+            </View>
           </View>
         </View>
 
