@@ -1,0 +1,20 @@
+# Gitleaks: стандартные правила + учебные значения, которые намеренно лежат в репозитории (отчёт 7-5).
+# Здесь только заведомо несекретные заглушки разработки: dev-ключи с префиксом dev-only- (в prod сервер
+# с ними не стартует), пароли локальной и CI-базы и опубликованный пароль демо-аккаунтов.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "учебные заглушки, не секреты"
+regexes = [
+  '''dev-only-[A-Za-z0-9-]+''',
+  '''flex-local-only''',
+  '''flex-test-only''',
+  '''FlexDemo2026!''',
+  '''TestOnly-Passw0rd-2026''',
+  '''ZGV2LW9ubHktY2FyZC1rZXktY2hhbmdlLW1lLTAwMDA=''',
+  '''ZmxleC1wcm9kLWNhcmQta2V5LTAxMjM0NTY3ODlhYmM=''',
+  '''cHJvZC1jYXJkLWtleS0zMi1ieXRlcy1sb25nLTAwMDA=''',
+  '''mock-level1-secret''',
+  '''mock-crypto-secret''',
+]

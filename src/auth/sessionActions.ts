@@ -1,4 +1,7 @@
+import { Platform } from 'react-native';
+
 import { ApiError, isApiError } from '@/api/client';
+import { USE_MOCK_API } from '@/api/config';
 import { baseApi } from '@/api/services';
 import type { TokenPair } from '@/api/types';
 
@@ -13,18 +16,35 @@ import type { SignOutReason } from './types';
 const ACCESS_REFRESH_SKEW_MS = 30_000;
 
 /**
+ * web с настоящим сервером: refresh живёт в HttpOnly-cookie, которую ставит сервер.
+ * скрипт страницы его не видит, в localStorage и sessionStorage токенов нет (отчёт 7-5, F-02).
+ * mock на web по-прежнему держит refresh у себя — он только для разработки
+ */
+const REFRESH_IN_COOKIE = Platform.OS === 'web' && !USE_MOCK_API;
+
+/**
  * ядро сессии Уровня 1. работает с «сырым» `baseApi`, а не с обёрткой
  * `api`: обёртка сама вызывает отсюда `refreshSession`, и иначе получился бы цикл
  */
 
 async function applyTokenPair(pair: TokenPair): Promise<void> {
   setSessionTokens(pair);
-  await secureStorage.set(SECURE_KEYS.refreshToken, pair.refreshToken);
+  if (pair.refreshToken && !REFRESH_IN_COOKIE) {
+    await secureStorage.set(SECURE_KEYS.refreshToken, pair.refreshToken);
+  } else {
+    // web: убрать refresh, сохранённый прежними версиями в localStorage
+    await secureStorage.remove(SECURE_KEYS.refreshToken);
+  }
 }
 
 export async function signInWithPassword(identifier: string, password: string): Promise<void> {
   const deviceId = await getDeviceId();
-  const pair = await baseApi.login({ identifier, password, deviceId });
+  const pair = await baseApi.login({
+    identifier,
+    password,
+    deviceId,
+    ...(REFRESH_IN_COOKIE ? { refreshCookie: true } : {}),
+  });
   await applyTokenPair(pair);
 }
 
@@ -58,12 +78,14 @@ export function refreshSession(): Promise<void> {
 
   inflight = (async () => {
     const refreshToken = getRefreshToken();
-    if (!refreshToken) {
+    if (!refreshToken && !REFRESH_IN_COOKIE) {
       await signOutLocal('expired');
       throw new ApiError({ status: 401, code: 'TOKEN_INVALID', message: 'No refresh token' });
     }
     try {
-      const pair = await baseApi.refresh({ refreshToken, deviceId: await getDeviceId() });
+      const deviceId = await getDeviceId();
+      // web: тело без refresh — сервер возьмёт его из HttpOnly-cookie
+      const pair = await baseApi.refresh(refreshToken ? { refreshToken, deviceId } : { deviceId });
       await applyTokenPair(pair);
     } catch (error) {
       if (isApiError(error) && (error.status === 401 || error.status === 403)) {
@@ -85,8 +107,20 @@ export async function ensureFreshAccess(): Promise<void> {
   if (isExpired(claims, ACCESS_REFRESH_SKEW_MS)) await refreshSession();
 }
 
-/** холодный старт: refresh из Keychain → новая пара, иначе экран входа */
+/** холодный старт: refresh из Keychain (web — из HttpOnly-cookie) → новая пара, иначе экран входа */
 export async function bootstrapSession(): Promise<void> {
+  if (REFRESH_IN_COOKIE) {
+    await secureStorage.remove(SECURE_KEYS.refreshToken);
+    try {
+      const pair = await baseApi.refresh({ deviceId: await getDeviceId() });
+      await applyTokenPair(pair);
+    } catch (error) {
+      // cookie нет или она недействительна — обычный экран входа, без сообщения «сессия истекла»
+      clearSession(null);
+      if (!isApiError(error)) console.warn('[auth] bootstrap failed', error);
+    }
+    return;
+  }
   const stored = await secureStorage.get(SECURE_KEYS.refreshToken);
   if (!stored) {
     clearSession(null);

@@ -53,11 +53,13 @@ npm run web
 
 ```bash
 npm run typecheck
+npm test                 # Vitest: валидация, суммы, JWT, словари ru/be/en, веб-сессия (tests/)
+node scripts/npm-audit-check.mjs
 npm run doctor
 npx expo export --platform web --output-dir dist
 ```
 
-В CI ([ci.yml](.github/workflows/ci.yml)) на каждом PR проверяются `npm run typecheck` и сборка Docker-образа (`flex-web:ci`).
+В CI ([ci.yml](.github/workflows/ci.yml)) на каждом PR проверяются `npm run typecheck`, `npm test`, `npm audit` с реестром принятых рисков, Gitleaks и сборка Docker-образа (`flex-web:ci`). Как показать тесты и журналы на защите — [flex-be/docs/demo-tests-and-logs.md](https://github.com/dsaveliy/flex-be/blob/main/docs/demo-tests-and-logs.md).
 
 ## Документация
 

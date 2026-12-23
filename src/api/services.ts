@@ -226,9 +226,12 @@ function createHttpApi(baseUrl: string): FlexApi {
       as('getVerificationStatus'),
     ),
     resendCode: (body) => transport.post<void>('/auth/verify/resend', body, as('resendCode')),
-    login: (body) => transport.post<TokenPair>('/auth/login', body, as('login')),
+    // credentials: web принимает и удаляет HttpOnly-cookie refresh и при API на другом адресе (dev)
+    login: (body) =>
+      transport.post<TokenPair>('/auth/login', body, { ...as('login'), init: { credentials: 'include' } }),
     refresh: (body) => transport.post<TokenPair>('/auth/refresh', body, as('refresh')),
-    logout: () => transport.post<void>('/auth/logout', undefined, as('logout')),
+    logout: () =>
+      transport.post<void>('/auth/logout', undefined, { ...as('logout'), init: { credentials: 'include' } }),
     getCryptoAccess: ({ deviceId }) =>
       transport.get<CryptoAccessStatus>(
         `/auth/crypto/status?device_id=${encodeURIComponent(deviceId)}`,
